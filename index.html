@@ -301,6 +301,9 @@
   .work-badge{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:5px 9px; border-radius:20px; margin:0 6px 14px 0; vertical-align:top; }
   .work-badge.real{ background:rgba(127,194,166,.16); color:#8FD1B4; }
   .work-badge.demo{ background:rgba(250,247,240,.08); color:var(--ink-dim); }
+  .work-card{ position:relative; }
+  .work-badge.vivo{ position:absolute; top:14px; left:14px; margin:0; z-index:2; background:rgba(18,17,16,.88); border:1px solid rgba(214,162,76,.5); color:#E7C27F; backdrop-filter:blur(4px); }
+  .work-badge.vivo::before{ content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:#D6A24C; margin-right:6px; vertical-align:1px; box-shadow:0 0 0 3px rgba(214,162,76,.22); }
   .works-sub{ margin:64px 0 8px; font-family:'Fraunces',serif; font-size:22px; }
   .works-sub + p{ color:var(--ink-dim); margin:0 0 26px; max-width:60ch; }
   .works.personales .work-card{ opacity:.92; }
@@ -756,7 +759,7 @@
 
       <div class="about-stats">
         <div>
-          <span class="num">5</span>
+          <span class="num">6</span>
           <span class="label">negocios de la zona que ya lo usan todos los días</span>
         </div>
         <div>
@@ -845,6 +848,7 @@
           </div></div>
           <div class="work-body">
             <span class="work-badge real">Cliente real</span>
+            <span class="work-badge vivo">Hecho y funcionando</span>
             <span class="work-tag">Restaurante</span>
             <div class="name">Creperia Lo de Luis <span class="arrow">Ver sitio ↗</span></div>
             <p>Carta digital por categorías para la única creperia de San Martín de los Andes, con pedido directo por WhatsApp.</p>
@@ -871,6 +875,7 @@
           </div></div>
           <div class="work-body">
             <span class="work-badge real">Cliente real</span>
+            <span class="work-badge vivo">Hecho y funcionando</span>
             <span class="work-tag">Experiencias</span>
             <div class="name">The Hunter VR <span class="arrow">Ver sitio ↗</span></div>
             <p>Sitio de presentación para un centro de realidad virtual con más de 90 juegos, reservas por WhatsApp y sus tres sucursales.</p>
@@ -890,6 +895,34 @@
             <div class="work-meta">San Martín de los Andes · Tienda con panel</div>
           </div>
         </a>
+        <a class="work-card" data-cat="sitios" href="https://castillos-magicos.vercel.app/" target="_blank" rel="noopener">
+          <div class="phone"><div class="phone-screen">
+            <iframe src="https://castillos-magicos.vercel.app/" loading="lazy" tabindex="-1" title="Vista previa de Castillos Mágicos Los Luises"></iframe>
+          </div></div>
+          <div class="work-body">
+            <span class="work-badge real">Cliente real</span>
+            <span class="work-badge vivo">Hecho y funcionando</span>
+            <span class="work-tag">Juegos para cumpleaños</span>
+            <div class="name">Castillos Mágicos Los Luises <span class="arrow">Ver sitio ↗</span></div>
+            <p>Catálogo de castillos inflables y juegos para cumpleaños: armás la fiesta, elegís fecha y horario, y la consulta le llega armada al dueño por WhatsApp.</p>
+            <div class="work-meta">San Martín y Junín de los Andes · Sitio con pedidos</div>
+          </div>
+        </a>
+
+        <a class="work-card" data-cat="sistemas" href="https://faustocordobes.github.io/demo-talleres-mecanico/" target="_blank" rel="noopener">
+          <div class="phone"><div class="phone-screen">
+            <iframe src="https://faustocordobes.github.io/demo-talleres-mecanico/" loading="lazy" tabindex="-1" title="Vista previa de la app para talleres mecánicos"></iframe>
+          </div></div>
+          <div class="work-body">
+            <span class="work-badge demo">Demo</span>
+            <span class="work-badge vivo">Hecho y funcionando</span>
+            <span class="work-tag">Taller mecánico</span>
+            <div class="name">App para talleres mecánicos <span class="arrow">Probar demo ↗</span></div>
+            <p>Versión demo de la app que usa CKP Ruta 40: autos en el taller, presupuestos y avisos por WhatsApp, historial por vehículo y comprobante.</p>
+            <div class="work-meta">Demo con datos de ejemplo · Sistema</div>
+          </div>
+        </a>
+
 
         <a class="work-card" data-cat="sistemas" href="https://faustocordobes.github.io/Software-para-cl-nica-dental/" target="_blank" rel="noopener">
           <div class="phone"><div class="phone-screen">
@@ -1024,7 +1057,7 @@
       <div class="section-head">
         <span class="eyebrow-label">Casos</span>
         <h2>Qué pedía cada negocio y cómo lo resolví.</h2>
-        <p>Cinco negocios de la zona que ya lo usan. Tocá cada uno para ver el detalle.</p>
+        <p>Seis negocios de la zona que ya lo usan. Tocá cada uno para ver el detalle.</p>
       </div>
       <div class="casos">
         <details class="caso">
@@ -1061,6 +1094,18 @@
           <div class="c-body">
             <div><h4>Qué necesitaba</h4><p>Mostrar todo lo que se puede jugar, las tres sucursales, y que la gente reserve sin tener que preguntar todo por mensaje.</p><h4>Qué hice</h4><p>Un sitio con el catálogo de juegos y experiencias, cumpleaños y eventos, y la reserva directa por WhatsApp.</p><div class="c-links"><a class="btn btn-primary" href="https://the-hunter-vr.vercel.app/" target="_blank" rel="noopener">Ver el sitio ↗</a></div></div>
             <div><h4>Lo que tiene</h4><ul><li>Más de 90 juegos y experiencias, ordenados por tipo</li><li>Sección de cumpleaños y eventos</li><li>Las tres sucursales: San Martín de los Andes, Bariloche Centro y Shopping Patagonia</li><li>Reserva por WhatsApp con un toque</li><li>Verificado en Google</li></ul></div>
+          </div>
+        </details>
+        <details class="caso">
+          <summary>
+            <span class="c-nom">Castillos Mágicos Los Luises<span class="badge-real">Cliente real</span></span>
+            <span class="c-mas">Ver el detalle</span>
+            <span class="c-rub">Juegos para cumpleaños · San Martín y Junín de los Andes</span>
+            <span class="c-hizo">Sitio con armado de pedidos</span>
+          </summary>
+          <div class="c-body">
+            <div><h4>Qué necesitaba</h4><p>Una página fácil de usar desde el celular, para compartir con un QR, donde el cliente elija los juegos y consulte la fecha sin ida y vuelta de mensajes.</p><h4>Qué hice</h4><p>Un catálogo con los colores de sus flyers donde se arma la fiesta completa y la consulta le llega lista al dueño por WhatsApp.</p><div class="c-links"><a class="btn btn-primary" href="https://castillos-magicos.vercel.app/" target="_blank" rel="noopener">Ver el sitio ↗</a></div></div>
+            <div><h4>Lo que tiene</h4><ul><li>Combos y juegos sueltos: inflables, cama elástica, metegol, ping pong y más</li><li>Armado de la fiesta: día, hora de inicio, cantidad de horas y lugar</li><li>Consulta de disponibilidad por WhatsApp con todo el pedido escrito</li><li>Zonas a las que llegan y medios de pago</li><li>Online las 24 h, para compartir con un QR</li></ul></div>
           </div>
         </details>
         <details class="caso">
