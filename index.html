@@ -424,6 +424,81 @@
     .back-to-top{ width:42px; height:42px; }
   }
 </style>
+<link rel="canonical" href="https://f-cwebstudio.vercel.app/">
+<meta name="theme-color" content="#121110">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"F-C Web Studio","founder":{"@type":"Person","name":"Fausto Cordobes"},
+"url":"https://f-cwebstudio.vercel.app/","image":"https://f-cwebstudio.vercel.app/og.jpg","telephone":"+5492944242906",
+"description":"Páginas web, cartas digitales, sistemas de turnos, pedidos y stock, y chatbot de WhatsApp para negocios de San Martín de los Andes y la zona.",
+"address":{"@type":"PostalAddress","addressLocality":"San Martín de los Andes","addressRegion":"Neuquén","addressCountry":"AR"},
+"areaServed":["San Martín de los Andes","Junín de los Andes","Neuquén"],"inLanguage":"es-AR"}
+</script>
+
+<style>
+/* ===== Mejoras: casos, planes y maqueta de panel ===== */
+#navLinks a{white-space:nowrap}
+@media (min-width:961px) and (max-width:1400px){#navLinks{gap:20px!important}#navLinks a{font-size:14.5px}}
+.casos{display:grid;gap:14px;margin-top:8px}
+.caso{background:var(--bg-card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .3s}
+.caso[open]{border-color:var(--line-strong)}
+.caso summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:center;padding:20px 22px}
+.caso summary::-webkit-details-marker{display:none}
+.caso .c-nom{font-family:'Fraunces',serif;font-size:22px;font-weight:500}
+.caso .c-rub{color:var(--ink-dim);font-size:14px}
+.caso .c-hizo{grid-column:1;color:var(--ink-faint);font-size:13px;letter-spacing:.02em}
+.caso .c-mas{grid-row:1/span 3;grid-column:2;font-size:13px;color:var(--accent);border:1px solid rgba(214,162,76,.4);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.caso[open] .c-mas{background:var(--accent);color:var(--accent-ink)}
+.caso[open] .c-mas::after{content:" ✕"}
+.caso .c-body{padding:0 22px 22px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.caso .c-body h4{margin:0 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.caso .c-body p{margin:0 0 12px;color:var(--ink-dim);font-size:15px}
+.caso .c-body ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.caso .c-body li{position:relative;padding-left:22px;font-size:15px}
+.caso .c-body li::before{content:"";position:absolute;left:2px;top:9px;width:9px;height:9px;border-radius:50%;border:2px solid var(--accent)}
+.caso .c-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.caso .c-nota{font-size:13px;color:var(--ink-faint);margin-top:10px}
+.caso .badge-real{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(92,146,133,.5);border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:middle;font-family:'Inter',sans-serif}
+@media (max-width:720px){.caso .c-body{grid-template-columns:1fr}.caso summary{grid-template-columns:1fr}.caso .c-mas{grid-row:auto;grid-column:1;justify-self:start;margin-top:6px}}
+
+.planes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+.plan{background:var(--bg-card);border:1px solid var(--line);border-radius:12px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;position:relative}
+.plan.dest{border-color:rgba(214,162,76,.55);background:linear-gradient(180deg,rgba(214,162,76,.08),var(--bg-card) 40%)}
+.plan .p-num{font-family:'Fraunces',serif;font-style:italic;color:var(--accent);font-size:16px}
+.plan h3{margin:0;font-family:'Fraunces',serif;font-weight:500;font-size:24px;line-height:1.15}
+.plan .p-para{color:var(--ink-dim);margin:0;font-size:15px}
+.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;flex:1;align-content:start}
+.plan li{position:relative;padding-left:24px;font-size:15px}
+.plan li::before{content:"";position:absolute;left:3px;top:5px;width:6px;height:11px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.plan li.todo{color:var(--ink-dim)}
+.plan .btn{justify-content:center;text-align:center}
+.plan .p-tag{position:absolute;top:-11px;right:18px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:4px 10px}
+.promesas{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:18px}
+.promesas div{background:var(--bg);padding:18px 20px}
+.promesas b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;font-weight:600}
+.promesas span{color:var(--ink-dim);font-size:14px}
+@media (max-width:900px){.planes{grid-template-columns:1fr}.promesas{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.promesas{grid-template-columns:1fr}}
+
+.maqueta{margin-top:26px;display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center}
+.mq-panel{background:#0e0d0b;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;font-size:13px;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.mq-top{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--ink-dim)}
+.mq-top b{color:var(--ink);font-family:'Fraunces',serif;font-weight:500;font-size:15px;margin-right:auto}
+.mq-top span.on{color:var(--accent)}
+.mq-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.mq-kpis div{background:var(--bg-card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--ink-dim)}
+.mq-kpis strong{display:block;font-family:'Fraunces',serif;font-size:26px;font-weight:500;color:var(--ink)}
+.mq-kpis .alerta strong{color:var(--accent)}
+.mq-lista{padding:0 14px 14px;display:grid;gap:8px}
+.mq-lista h5{margin:4px 0 2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+.mq-fila{display:flex;justify-content:space-between;gap:10px;background:var(--bg-card);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.mq-fila em{font-style:normal;color:var(--ink-faint)}
+.mq-fila .st{font-size:11px;border-radius:99px;padding:2px 8px;background:rgba(92,146,133,.18);color:#9fd3c4;align-self:center}
+.mq-fila .st.pen{background:rgba(214,162,76,.16);color:#E7C27F}
+.mq-nota{font-size:12px;color:var(--ink-faint);margin-top:8px}
+.maqueta .mq-txt h3{font-family:'Fraunces',serif;font-weight:500;font-size:26px;margin:0 0 10px}
+.maqueta .mq-txt p{color:var(--ink-dim);margin:0 0 12px}
+@media (max-width:860px){.maqueta{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -439,6 +514,7 @@
       <a href="#trabajos">Trabajos</a>
       <a href="#servicios">Servicios</a>
       <a href="#chatbot">Chatbot</a>
+      <a href="#planes">Planes</a>
       <a href="#preguntas">Preguntas</a>
       <a href="catalogo/" class="nav-catalogo">Catálogo</a>
       <a href="#contacto" class="nav-cta">Escribime</a>
@@ -680,8 +756,8 @@
 
       <div class="about-stats">
         <div>
-          <span class="num">4</span>
-          <span class="label">negocios de la zona con su sitio funcionando</span>
+          <span class="num">5</span>
+          <span class="label">negocios de la zona que ya lo usan todos los días</span>
         </div>
         <div>
           <span class="num">24 h</span>
@@ -942,6 +1018,80 @@
     </div>
   </section>
 
+  <!-- CASOS: el detalle de cada cliente real -->
+  <section id="casos">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow-label">Casos</span>
+        <h2>Qué pedía cada negocio y cómo lo resolví.</h2>
+        <p>Cinco negocios de la zona que ya lo usan. Tocá cada uno para ver el detalle.</p>
+      </div>
+      <div class="casos">
+        <details class="caso">
+          <summary>
+            <span class="c-nom">CKP Ruta 40<span class="badge-real">Cliente real</span></span>
+            <span class="c-mas">Ver el detalle</span>
+            <span class="c-rub">Taller mecánico · Junín de los Andes</span>
+            <span class="c-hizo">App de órdenes de trabajo</span>
+          </summary>
+          <div class="c-body">
+            <div><h4>Qué necesitaba</h4><p>Anotar los trabajos de cada auto, sumar tareas sobre la marcha, tener el historial a mano y avisarle al cliente cuando el auto está listo.</p><h4>Qué hice</h4><p>Una app propia para el dueño y su compañero, con su logo y sus colores, publicada en su propio dominio.</p><div class="c-links"><a class="btn btn-primary" href="https://faustocordobes.github.io/demo-talleres-mecanico/" target="_blank" rel="noopener">Probar la demo para talleres ↗</a><a class="btn btn-ghost" href="https://ckpruta40.com.ar" target="_blank" rel="noopener">Ver el ingreso ↗</a></div><p class="c-nota">Por privacidad del taller solo se ve la pantalla de ingreso. La demo tiene datos de ejemplo.</p></div>
+            <div><h4>Lo que tiene</h4><ul><li>Órdenes de trabajo por auto, con tareas que se suman en el momento</li><li>Historial completo de cada vehículo</li><li>Aviso al cliente por WhatsApp con el detalle y el monto, con un toque</li><li>Presupuesto por WhatsApp antes de empezar el trabajo</li><li>Dominio propio a nombre del taller: ckpruta40.com.ar</li></ul></div>
+          </div>
+        </details>
+        <details class="caso">
+          <summary>
+            <span class="c-nom">El Ático de Hisui<span class="badge-real">Cliente real</span></span>
+            <span class="c-mas">Ver el detalle</span>
+            <span class="c-rub">Tienda de cartas TCG · San Martín de los Andes</span>
+            <span class="c-hizo">Tienda online con panel</span>
+          </summary>
+          <div class="c-body">
+            <div><h4>Qué necesitaba</h4><p>Vender cartas, sobres y accesorios por internet, mostrar los torneos de la semana y que lo encuentren en Google.</p><h4>Qué hice</h4><p>Una tienda con carrito y un panel para que el local cargue precios y stock, más todo lo de la comunidad del local en un mismo lugar.</p><div class="c-links"><a class="btn btn-primary" href="https://faustocordobes.github.io/el-atico-SMA-/" target="_blank" rel="noopener">Ver la tienda ↗</a></div></div>
+            <div><h4>Lo que tiene</h4><ul><li>Tienda con carrito por juego: Pokémon, Magic, Yu-Gi-Oh!, Digimon, One Piece y más</li><li>Calendario semanal de torneos y clases</li><li>Club del Ático y sección de comunidad con grupos e Instagram</li><li>Panel del local para editar precios y stock</li><li>Datos para Google: horarios, dirección y rubro</li></ul></div>
+          </div>
+        </details>
+        <details class="caso">
+          <summary>
+            <span class="c-nom">The Hunter VR<span class="badge-real">Cliente real</span></span>
+            <span class="c-mas">Ver el detalle</span>
+            <span class="c-rub">Centro de realidad virtual · Patagonia</span>
+            <span class="c-hizo">Sitio de presentación y reservas</span>
+          </summary>
+          <div class="c-body">
+            <div><h4>Qué necesitaba</h4><p>Mostrar todo lo que se puede jugar, las tres sucursales, y que la gente reserve sin tener que preguntar todo por mensaje.</p><h4>Qué hice</h4><p>Un sitio con el catálogo de juegos y experiencias, cumpleaños y eventos, y la reserva directa por WhatsApp.</p><div class="c-links"><a class="btn btn-primary" href="https://the-hunter-vr.vercel.app/" target="_blank" rel="noopener">Ver el sitio ↗</a></div></div>
+            <div><h4>Lo que tiene</h4><ul><li>Más de 90 juegos y experiencias, ordenados por tipo</li><li>Sección de cumpleaños y eventos</li><li>Las tres sucursales: San Martín de los Andes, Bariloche Centro y Shopping Patagonia</li><li>Reserva por WhatsApp con un toque</li><li>Verificado en Google</li></ul></div>
+          </div>
+        </details>
+        <details class="caso">
+          <summary>
+            <span class="c-nom">Creperia Lo de Luis<span class="badge-real">Cliente real</span></span>
+            <span class="c-mas">Ver el detalle</span>
+            <span class="c-rub">Restaurante · San Martín de los Andes</span>
+            <span class="c-hizo">Carta digital</span>
+          </summary>
+          <div class="c-body">
+            <div><h4>Qué necesitaba</h4><p>Que la carta se vea bien en el celular y que los pedidos lleguen directo, sin intermediarios.</p><h4>Qué hice</h4><p>Una carta digital por categorías, con el pedido por WhatsApp y cómo llegar al local.</p><div class="c-links"><a class="btn btn-primary" href="https://creperia-lo-de-luis.vercel.app/" target="_blank" rel="noopener">Ver la carta ↗</a></div></div>
+            <div><h4>Lo que tiene</h4><ul><li>Crepas clásicas, especiales, simples y dulces, papas y combos</li><li>Pedido por WhatsApp a un toque</li><li>Dirección y mapa: Av. San Martín 866, Market El Maitén</li><li>Pensada primero para el celular</li></ul></div>
+          </div>
+        </details>
+        <details class="caso">
+          <summary>
+            <span class="c-nom">Fito's Cafetería<span class="badge-real">Cliente real</span></span>
+            <span class="c-mas">Ver el detalle</span>
+            <span class="c-rub">Cafetería · San Martín de los Andes</span>
+            <span class="c-hizo">Carta digital con delivery</span>
+          </summary>
+          <div class="c-body">
+            <div><h4>Qué necesitaba</h4><p>Una carta clara para el café, la pastelería y los salados, y pedidos de delivery sin vueltas.</p><h4>Qué hice</h4><p>Una carta con tarjetas que se abren con un toque y el pedido de delivery por WhatsApp.</p><div class="c-links"><a class="btn btn-primary" href="https://fito-s-cafeteria.vercel.app/" target="_blank" rel="noopener">Ver la carta ↗</a></div></div>
+            <div><h4>Lo que tiene</h4><ul><li>Bebidas calientes y frías, pastelería y salados</li><li>Tarjetas desplegables con el detalle de cada producto</li><li>Horario, ubicación y pedidos en la misma pantalla</li><li>Delivery por WhatsApp</li></ul></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+
   <!-- TESTIMONIOS: está oculto hasta tener testimonios reales con permiso.
        Para activarlo, completá las tarjetas y borrá el atributo hidden de la sección. -->
   <section id="testimonios" hidden>
@@ -993,6 +1143,30 @@
           <span class="estado">Demo disponible →</span>
         </a>
       </div>
+            <div class="maqueta">
+        <div>
+          <div class="mq-panel" aria-label="Maqueta de un panel de gestión con datos de ejemplo">
+            <div class="mq-top"><b>Panel del local</b><span class="on">Inicio</span><span>Pedidos</span><span>Turnos</span><span>Stock</span></div>
+            <div class="mq-kpis">
+              <div><strong>18</strong>Pedidos hoy</div>
+              <div><strong>9</strong>Turnos hoy</div>
+              <div class="alerta"><strong>3</strong>Stock bajo</div>
+            </div>
+            <div class="mq-lista">
+              <h5>Para resolver</h5>
+              <div class="mq-fila"><span>Pedido #214 · 2 combos <em>· delivery</em></span><span class="st pen">Sin pagar</span></div>
+              <div class="mq-fila"><span>Turno 17:30 · Corte y barba <em>· Martín</em></span><span class="st">Confirmado</span></div>
+              <div class="mq-fila"><span>Café en grano 1 kg <em>· quedan 2</em></span><span class="st pen">Reponer</span></div>
+            </div>
+          </div>
+          <p class="mq-nota">Maqueta con datos de ejemplo. Cada panel se arma con los datos y las secciones de tu negocio.</p>
+        </div>
+        <div class="mq-txt">
+          <h3>Tu negocio en una pantalla.</h3>
+          <p>Pedidos, turnos, caja y stock en un solo lugar, desde la compu o el celular. Ves lo que pasó en el día y lo que falta resolver, sin buscar en el WhatsApp.</p>
+          <a class="btn btn-ghost" href="#casos">Ver casos reales</a>
+        </div>
+      </div>
       <div class="sys-cta">
         <p><b>¿No sabés por dónde empezar?</b> Mirá qué le sirve a tu rubro y pedí tu presupuesto: te lo paso cerrado en 24 h.</p>
         <a class="btn btn-primary" href="catalogo/">Ver el catálogo completo</a>
@@ -1036,12 +1210,53 @@
       </div>
       <div class="sys-cta">
         <p><b>Ideal para restaurantes, consultorios, barberías y comercios.</b> Analizamos juntos qué plan le conviene a tu local.</p>
-        <a class="btn btn-primary" href="https://wa.me/542944242906?text=Hola%20Fausto%2C%20quiero%20saber%20qu%C3%A9%20plan%20de%20chatbot%20me%20conviene" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+        <a class="btn btn-primary" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20quiero%20saber%20qu%C3%A9%20plan%20de%20chatbot%20me%20conviene" target="_blank" rel="noopener">Consultar por WhatsApp</a>
       </div>
     </div>
   </section>
 
   <!-- PREGUNTAS FRECUENTES -->
+
+  <!-- PLANES -->
+  <section id="planes">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow-label">Planes</span>
+        <h2>Empezá por lo que necesitás y sumá cuando crezcas.</h2>
+        <p>Un pago para dejarlo funcionando y un abono mensual. Cada plan suma lo del anterior.</p>
+      </div>
+      <div class="planes">
+        <div class="plan">
+          <span class="p-num">01</span>
+          <h3>Sitio web</h3>
+          <p class="p-para">Para que te encuentren y te escriban.</p>
+          <ul><li>Sitio o carta digital a medida, pensado para el celular</li><li>Botón de WhatsApp, mapa, horarios y redes</li><li>Tu ficha de Google Maps con fotos y horarios</li><li>Hosting, dominio y copias de seguridad con el abono</li></ul>
+          <a class="btn btn-ghost" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20quiero%20saber%20el%20precio%20del%20plan%20Sitio%20web%20para%20mi%20negocio." target="_blank" rel="noopener">Consultá el precio</a>
+        </div>
+        <div class="plan dest"><span class="p-tag">Recomendado</span>
+          <span class="p-num">02</span>
+          <h3>Sitio + sistema</h3>
+          <p class="p-para">Para ordenar tu negocio.</p>
+          <ul><li class="todo">Todo lo del Sitio web</li><li>Sistema a medida: turnos, reservas, pedidos, stock o caja</li><li>Lo usás desde la compu y el celular</li><li>Con acceso para tu equipo</li></ul>
+          <a class="btn btn-primary" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20quiero%20saber%20el%20precio%20del%20plan%20Sitio%20%2B%20sistema%20para%20mi%20negocio." target="_blank" rel="noopener">Consultá el precio</a>
+        </div>
+        <div class="plan">
+          <span class="p-num">03</span>
+          <h3>Sitio + sistema + Nexo</h3>
+          <p class="p-para">Para dejar de contestar todo a mano.</p>
+          <ul><li class="todo">Todo lo del Sitio + sistema</li><li>Nexo atiende tu WhatsApp las 24 h, con menú o con IA</li><li>Toma pedidos, reservas o turnos y los anota</li><li>Te pasa la charla cuando hace falta una persona</li></ul>
+          <a class="btn btn-ghost" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20quiero%20saber%20el%20precio%20del%20plan%20Sitio%20%2B%20sistema%20%2B%20Nexo%20para%20mi%20negocio." target="_blank" rel="noopener">Consultá el precio</a>
+        </div>
+      </div>
+      <div class="promesas">
+        <div><b>Presupuesto</b><span>Cerrado en 24 h, según lo que necesite tu negocio.</span></div>
+        <div><b>Dominio</b><span>A nombre de tu negocio. Es tuyo, aunque dejes el abono.</span></div>
+        <div><b>Cambios</b><span>Los cambios chicos van incluidos en el abono.</span></div>
+        <div><b>Soporte</b><span>Directo conmigo, por WhatsApp o en tu local.</span></div>
+      </div>
+    </div>
+  </section>
+
   <section id="preguntas">
     <div class="wrap">
       <div class="section-head">
@@ -1076,6 +1291,18 @@
         <details>
           <summary>¿Puedo verlo antes de pagar?</summary>
           <p>Sí. Te muestro una prueba con tu negocio o una demo de tu rubro, y recién ahí decidís.</p>
+        </details>
+        <details>
+          <summary>¿Qué necesito tener para arrancar?</summary>
+          <p>Nada técnico. Con tu logo, unas fotos y la información del negocio (horarios, precios, servicios) arrancamos. Si te falta algo, lo resolvemos juntos.</p>
+        </details>
+        <details>
+          <summary>¿Puedo cambiar cosas después?</summary>
+          <p>Sí. Los cambios chicos (precios, fotos, horarios, productos) van incluidos en el abono. Si querés sumar algo nuevo, como un sistema o el chatbot, te paso el presupuesto aparte.</p>
+        </details>
+        <details>
+          <summary>¿Y si el chatbot no sabe qué contestar?</summary>
+          <p>Te pasa la charla a vos. Responde solo con la información de tu negocio y, ante la duda, no inventa.</p>
         </details>
       </div>
     </div>
