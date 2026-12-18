@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo comercios: caja, stock con código de barras, proveedores y facturación</title>
+<meta name="description" content="Beta de app para almacenes, kioscos, ferreterías y tiendas de ropa: caja rápida con código de barras, stock, proveedores, precios con IVA y facturación ARCA simulada.">
+<!--RUBRO:comercios-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#fff;--ink:#000;--soft:#5b5b5b;--line:#d9d9d9;--accent:#1f4fd8;--hl:#ffe14d;--red:#d62828;--fc-radius:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Archivo',system-ui,sans-serif}
+h1,h2{font-weight:800;font-stretch:75%;line-height:.95;margin:0;letter-spacing:-.01em}
+h3{font-weight:800;font-stretch:85%;font-size:20px;margin:24px 0 8px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:3px solid var(--ink)}
+header.top .in{max-width:1000px;margin:0 auto;padding:18px 16px 14px;display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+header.top h1{font-size:clamp(34px,9vw,58px)}
+header.top h1 span{background:var(--hl);padding:0 6px}
+header.top p{margin:4px 0 0;color:var(--soft)}
+header.top button{background:none;border:1.5px solid var(--ink);padding:5px 10px;font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:var(--ink)}
+nav .in{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(max-content,1fr));overflow-x:auto}
+nav button{background:var(--ink);color:#fff;border:0;border-right:1px solid #333;padding:13px 12px;font-weight:700;font-stretch:85%;font-size:16px;white-space:nowrap}
+nav button[aria-current=page]{background:var(--hl);color:var(--ink)}
+section[data-view]{padding:22px 0}
+h2{font-size:42px}
+.lead{color:var(--soft);margin:6px 0 16px;max-width:62ch}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:2px solid var(--ink);background:#fff;border-radius:0}
+.btn{background:var(--ink);color:#fff;border:2px solid var(--ink);padding:11px 16px;font-weight:800;font-stretch:85%;font-size:16px}
+.btn.y{background:var(--hl);color:var(--ink)}
+.btn.b{background:var(--accent);border-color:var(--accent)}
+.btn.o{background:#fff;color:var(--ink)}
+.btn.sm{padding:4px 10px;font-size:14px}
+.caja{display:grid;gap:18px}
+@media(min-width:820px){.caja{grid-template-columns:1.2fr 1fr}}
+.lcd{background:#0f2a12;color:#8cff7a;font-family:'IBM Plex Mono',monospace;padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline}
+.lcd b{font-size:38px;font-weight:600}
+.scan{display:flex;gap:0;margin-top:12px}
+.scan input{flex:1;font-family:'IBM Plex Mono',monospace}
+.rap{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:12px}
+.rap button{background:#fff;border:2px solid var(--ink);padding:8px;text-align:left;font-weight:700;font-stretch:85%;line-height:1.2}
+.rap button span{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.ticket{background:#fff;font-family:'IBM Plex Mono',monospace;font-size:14px;padding:18px 16px 26px;border:1px solid var(--line);position:relative;filter:drop-shadow(0 2px 0 var(--line))}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,#fff 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,#fff 0) 0 0/14px 10px}
+.ticket .c{text-align:center}
+.ticket hr{border:0;border-top:1px dashed #999;margin:8px 0}
+.ticket .ln{display:flex;justify-content:space-between;gap:8px}
+.ticket .ln button{background:none;border:0;color:var(--red);padding:0 4px;font-family:inherit}
+.ticket .tot{font-size:20px;font-weight:600}
+.pagos{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.pagos label{margin:0;font-weight:600;border:2px solid var(--ink);padding:6px 10px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.pagos input{width:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);border-bottom:2px solid var(--ink);padding:6px 6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.code{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--soft)}
+.low{background:var(--hl)}
+.alert{color:var(--red);font-weight:800}
+.tablew{overflow-x:auto}
+.grid2{display:grid;gap:22px}
+@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
+.prov{border:2px solid var(--ink);padding:14px;margin-bottom:12px}
+.prov h3{margin:0 0 4px}
+.calc{background:var(--hl);padding:16px}
+.calc .big{font-size:46px;font-weight:800;font-stretch:75%;line-height:1}
+.fac{border:2px solid var(--ink);padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:13px;margin-bottom:10px}
+.fac b{font-family:'Archivo',sans-serif;font-size:16px}
+.note{font-size:13px;color:var(--soft)}
+.barcode{height:34px;margin:8px auto 0}
+.footbar{--foot-border:3px solid var(--ink)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1><span data-nombre>Almacén La Esquina</span></h1><p>Caja, stock y facturación en un solo lugar</p></div>
+  <button type="button" data-renombrar>Cambiar nombre</button>
+</div></header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="caja">Caja</button><button data-tab="stock">Stock</button><button data-tab="prov">Proveedores</button><button data-tab="precios">Precios e IVA</button><button data-tab="fact">Facturas</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="caja">
+    <div class="caja">
+      <div>
+        <div class="lcd" aria-live="polite"><span id="lcdItem">Listo para cobrar</span><b id="lcdTot">$0</b></div>
+        <form class="scan" id="fScan"><label class="sr" for="cod">Código de barras</label><input id="cod" placeholder="Escaneá o escribí el código" inputmode="numeric" autocomplete="off"><button class="btn">Agregar</button></form>
+        <p class="note">En el local se usa un lector de códigos o la cámara del celular. Acá podés tocar los productos de abajo.</p>
+        <div class="rap" id="rap"></div>
+      </div>
+      <div>
+        <div class="ticket" id="ticket"></div>
+        <div class="pagos" role="radiogroup" aria-label="Medio de pago"></div>
+        <label for="tipoF">Comprobante</label><select id="tipoF"><option value="X">Ticket sin factura</option><option value="B">Factura B (consumidor final)</option><option value="A">Factura A (responsable inscripto)</option></select>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn y" id="cobrar" style="flex:1">Cobrar</button><button class="btn o" id="vaciar">Vaciar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="stock">
+    <h2>Stock</h2>
+    <p class="lead">Cada venta descuenta del stock. Lo que queda por debajo del mínimo se marca en amarillo y aparece en el pedido al proveedor.</p>
+    <label for="buscar">Buscar por nombre o código</label><input id="buscar" placeholder="Ej: yerba o 7790">
+    <div class="tablew"><table id="tStock" style="margin-top:12px"></table></div>
+    <h3>Cargar producto nuevo</h3>
+    <form id="fProd" class="grid2" style="gap:0 14px"><div><label for="nCod">Código de barras</label><input id="nCod" required inputmode="numeric"></div><div><label for="nNom">Nombre</label><input id="nNom" required></div><div><label for="nCos">Costo sin IVA</label><input id="nCos" type="number" required></div><div><label for="nPV">Precio de venta</label><input id="nPV" type="number" required></div><div><label for="nSt">Stock inicial</label><input id="nSt" type="number" value="10"></div><div><label for="nPr">Proveedor</label><select id="nPr"></select></div><div><button class="btn" style="margin-top:14px">Guardar producto</button></div></form>
+  </section>
+
+  <section data-view="prov">
+    <h2>Proveedores</h2>
+    <p class="lead">La app arma sola el pedido con lo que falta. Lo mandás por WhatsApp y, cuando llega la mercadería, la cargás con un toque.</p>
+    <div id="provs"></div>
+  </section>
+
+  <section data-view="precios">
+    <h2>Precios con IVA</h2>
+    <p class="lead">Calculá el precio de góndola a partir del costo, y aplicá aumentos de un proveedor a todos sus productos de una vez.</p>
+    <div class="grid2">
+      <div>
+        <div class="grid2" style="gap:0 12px"><div><label for="cCos">Costo sin IVA</label><input id="cCos" type="number" value="1850"></div><div><label for="cIva">IVA</label><select id="cIva"><option value="21">21 %</option><option value="10.5">10,5 %</option><option value="0">Exento</option></select></div><div><label for="cMar">Margen</label><input id="cMar" type="number" value="35"></div><div><label for="cRed">Redondear a</label><select id="cRed"><option value="10">$10</option><option value="50">$50</option><option value="100" selected>$100</option></select></div></div>
+        <div class="calc" id="calc" aria-live="polite" style="margin-top:14px"></div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Aumento por proveedor</h3>
+        <label for="aPr">Proveedor</label><select id="aPr"></select>
+        <label for="aPc">Aumento (%)</label><input id="aPc" type="number" value="8">
+        <button class="btn b" id="aplicar" style="margin-top:12px">Aplicar a costo y precio</button>
+        <p class="note">Se actualizan todos los productos de ese proveedor y queda registrado en el historial.</p>
+        <div id="hist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="fact">
+    <h2>Facturas y cierre de caja</h2>
+    <p class="lead">Cada cobro con factura queda registrado con su número y CAE. En la versión real se emite en ARCA con tu CUIT; acá los números son simulados.</p>
+    <div id="cierre"></div>
+    <h3>Comprobantes emitidos</h3><div id="facs"></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20comercios%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-comercio';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const D={
+ provs:[{id:'dist',n:'Distribuidora Norte',tel:'2944 300100'},{id:'lac',n:'Lácteos del Valle',tel:'2944 300200'},{id:'beb',n:'Bebidas Sur',tel:'2944 300300'}],
+ prods:[
+  {c:'7790387000014',n:'Yerba mate 1 kg',cos:3900,pv:5900,st:14,min:6,pr:'dist',iva:21},
+  {c:'7790070410112',n:'Fideos tallarín 500 g',cos:850,pv:1350,st:30,min:10,pr:'dist',iva:21},
+  {c:'7790580120015',n:'Arroz largo fino 1 kg',cos:1100,pv:1750,st:4,min:8,pr:'dist',iva:21},
+  {c:'7791337001231',n:'Leche entera 1 l',cos:950,pv:1450,st:9,min:12,pr:'lac',iva:21},
+  {c:'7791337005550',n:'Queso cremoso kg',cos:7200,pv:10900,st:6,min:3,pr:'lac',iva:21},
+  {c:'7790895000997',n:'Gaseosa cola 2,25 l',cos:2100,pv:3300,st:22,min:12,pr:'beb',iva:21},
+  {c:'7798062540012',n:'Agua mineral 2 l',cos:700,pv:1150,st:5,min:12,pr:'beb',iva:21},
+  {c:'7790040100118',n:'Galletitas de agua',cos:690,pv:1100,st:18,min:8,pr:'dist',iva:21}],
+ facs:[{n:'0003-00001284',t:'B',tot:12450,h:'09:12',cae:'76451239870012',pago:'Efectivo'},{n:'X-118',t:'X',tot:3300,h:'09:40',pago:'Mercado Pago'}],
+ hist:[]
+};
+let S={};['provs','prods','facs','hist'].forEach(k=>S[k]=store.get(k,D[k]));
+const save=k=>store.set(k,S[k]);
+let cart=[];
+const prov=id=>S.provs.find(p=>p.id===id);
+function barcode(code){let x=0,r='';for(const ch of code+'0'){const w=(+ch%3)+1;r+=`<rect x="${x}" width="${w}" height="34"/>`;x+=w+((+ch*7)%3)+1}return `<svg class="barcode" viewBox="0 0 ${x} 34" aria-hidden="true">${r}</svg>`}
+
+function rCaja(){
+ $('.pagos').innerHTML=['Efectivo','Débito','Crédito','Mercado Pago','Transferencia'].map((p,i)=>`<label><input type="radio" name="pago" value="${p}" ${i===0?'checked':''}>${p}</label>`).join('');
+ $('#rap').innerHTML=S.prods.slice(0,8).map(p=>`<button type="button" data-c="${p.c}">${esc(p.n)}<span>${money(p.pv)}</span></button>`).join('');
+ rTicket();if(matchMedia('(pointer:fine)').matches)setTimeout(()=>$('#cod').focus({preventScroll:true}),50);
+}
+function rTicket(){
+ const tot=cart.reduce((a,l)=>a+l.pv*l.q,0);
+ $('#lcdTot').textContent=money(tot);
+ $('#ticket').innerHTML=`<div class="c"><b data-nombre>${esc(store.get('nombre','Almacén La Esquina'))}</b><br>CUIT 20-00000000-0<br>${new Date().toLocaleDateString('es-AR')} ${hora()}</div><hr>`+(cart.length?cart.map((l,i)=>`<div class="ln"><span>${l.q} x ${esc(l.n)}</span><span>${money(l.pv*l.q)}<button type="button" data-rm="${i}" aria-label="Quitar ${esc(l.n)}">x</button></span></div>`).join(''):'<p class="c">Sin productos</p>')+`<hr><div class="ln tot"><span>TOTAL</span><span>${money(tot)}</span></div>${cart.length?barcode(String(tot).padStart(8,'0')):''}`;
+}
+function addCod(c){const p=S.prods.find(x=>x.c===c.trim());if(!p)return toast('No encontramos ese código. Cargalo en Stock.');
+ if(p.st<=0)return toast('Sin stock de '+p.n);const l=cart.find(x=>x.c===p.c);l?l.q++:cart.push({c:p.c,n:p.n,pv:p.pv,q:1});$('#lcdItem').textContent=p.n;rTicket()}
+$('#fScan').onsubmit=e=>{e.preventDefault();addCod($('#cod').value);$('#cod').value=''};
+$('#rap').onclick=e=>{const b=e.target.closest('[data-c]');if(b)addCod(b.dataset.c)};
+$('#ticket').onclick=e=>{const i=e.target.dataset.rm;if(i!=null){cart.splice(+i,1);rTicket()}};
+$('#vaciar').onclick=()=>{cart=[];$('#lcdItem').textContent='Listo para cobrar';rTicket()};
+$('#cobrar').onclick=()=>{if(!cart.length)return toast('Agregá productos antes de cobrar');
+ const tot=cart.reduce((a,l)=>a+l.pv*l.q,0),t=$('#tipoF').value,pago=$('[name=pago]:checked').value;
+ cart.forEach(l=>{const p=S.prods.find(x=>x.c===l.c);p.st-=l.q});
+ const nro=t==='X'?'X-'+(119+S.facs.filter(f=>f.t==='X').length):`0003-${String(1285+S.facs.filter(f=>f.t!=='X').length).padStart(8,'0')}`;
+ S.facs.unshift({n:nro,t,tot,h:hora(),pago,cae:t==='X'?'':String(Date.now()).padEnd(14,'7').slice(0,14)});
+ save('prods');save('facs');cart=[];$('#lcdItem').textContent='Cobrado con '+pago;rTicket();
+ toast(t==='X'?'Venta registrada':`Factura ${t} ${nro} emitida (simulada)`)};
+
+function rStock(){
+ const q=($('#buscar').value||'').toLowerCase();
+ const l=S.prods.filter(p=>!q||p.n.toLowerCase().includes(q)||p.c.includes(q));
+ $('#tStock').innerHTML=`<tr><th>Producto</th><th>Costo</th><th>Venta</th><th>Stock</th><th></th></tr>`+l.map(p=>`<tr class="${p.st<p.min?'low':''}"><td><b>${esc(p.n)}</b><br><span class="code">${p.c}</span></td><td class="n">${money(p.cos)}</td><td class="n">${money(p.pv)}</td><td class="n">${p.st}${p.st<p.min?`<br><span class="alert" style="font-size:12px">mín. ${p.min}</span>`:''}</td><td><button class="btn o sm" data-entra="${p.c}" aria-label="Cargar ingreso de ${esc(p.n)}">Ingreso</button></td></tr>`).join('');
+ $('#nPr').innerHTML=S.provs.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
+}
+$('#buscar').oninput=rStock;
+$('#tStock').onclick=e=>{const c=e.target.dataset.entra;if(!c)return;const p=S.prods.find(x=>x.c===c);const v=prompt(`¿Cuántas unidades de ${p.n} entraron?`,'12');if(!v||isNaN(+v))return;p.st+=+v;save('prods');rStock();toast('Stock actualizado')};
+$('#fProd').onsubmit=e=>{e.preventDefault();const c=$('#nCod').value.trim();if(S.prods.some(p=>p.c===c))return toast('Ya existe un producto con ese código');
+ S.prods.push({c,n:$('#nNom').value.trim(),cos:+$('#nCos').value,pv:+$('#nPV').value,st:+$('#nSt').value||0,min:5,pr:$('#nPr').value,iva:21});save('prods');e.target.reset();rStock();toast('Producto guardado')};
+
+function rProv(){
+ $('#provs').innerHTML=S.provs.map(v=>{const falta=S.prods.filter(p=>p.pr===v.id&&p.st<p.min);const pedido=falta.map(p=>`${Math.max(p.min*2-p.st,1)} x ${p.n}`);
+  return `<article class="prov"><h3>${esc(v.n)}</h3><p class="note" style="margin:0 0 8px">${esc(v.tel)}. ${S.prods.filter(p=>p.pr===v.id).length} productos</p>${falta.length?`<p style="margin:0 0 8px"><b>Para pedir:</b><br>${pedido.map(esc).join('<br>')}</p><a class="btn y" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Hola! Te hago el pedido para ${store.get('nombre','Almacén La Esquina')}:\n${pedido.join('\n')}\nGracias!`,'549'+v.tel.replace(/\D/g,''))}">Pedir por WhatsApp</a>`:'<p style="margin:0">Todo con stock suficiente.</p>'}</article>`}).join('');
+}
+
+function rPrecios(){
+ const calc=()=>{const c=+$('#cCos').value||0,iva=+$('#cIva').value,m=+$('#cMar').value||0,r=+$('#cRed').value;const ci=c*(1+iva/100),pv=Math.ceil(ci*(1+m/100)/r)*r;
+  $('#calc').innerHTML=`Costo con IVA ${money(ci)}<br>Precio de góndola<div class="big">${money(pv)}</div>Ganás ${money(pv-ci)} por unidad (${((pv-ci)/pv*100).toFixed(0)} % del precio)`};
+ ['cCos','cIva','cMar','cRed'].forEach(i=>$('#'+i).oninput=calc);calc();
+ $('#aPr').innerHTML=S.provs.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
+ $('#hist').innerHTML=S.hist.length?'<h3>Historial</h3>'+S.hist.map(h=>`<p class="note" style="margin:2px 0">${h}</p>`).join(''):'';
+}
+$('#aplicar').onclick=()=>{const id=$('#aPr').value,pc=+$('#aPc').value;if(!pc)return;const l=S.prods.filter(p=>p.pr===id);
+ l.forEach(p=>{p.cos=Math.round(p.cos*(1+pc/100));p.pv=Math.ceil(p.pv*(1+pc/100)/10)*10});S.hist.unshift(`${new Date().toLocaleDateString('es-AR')}: +${pc} % a ${l.length} productos de ${prov(id).n}`);save('prods');save('hist');rPrecios();toast(`Precios actualizados en ${l.length} productos`)};
+
+function rFact(){
+ const tot=S.facs.reduce((a,f)=>a+f.tot,0),por={};S.facs.forEach(f=>por[f.pago]=(por[f.pago]||0)+f.tot);
+ $('#cierre').innerHTML=`<div class="calc"><b>Cierre de caja de hoy</b><div class="big">${money(tot)}</div>${Object.entries(por).map(([k,v])=>`${k}: ${money(v)}`).join('<br>')}</div>`;
+ $('#facs').innerHTML=S.facs.map(f=>`<div class="fac"><b>${f.t==='X'?'Ticket':'Factura '+f.t} ${f.n}</b><br>${f.h}, ${f.pago}, total ${money(f.tot)}${f.cae?`<br>CAE ${f.cae} (simulado)`:''}</div>`).join('');
+}
+
+setupNombre('Almacén La Esquina');
+setupTabs(id=>({caja:rCaja,stock:rStock,prov:rProv,precios:rPrecios,fact:rFact})[id]());
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo educación: inscripciones, cuotas, asistencia, notas y avisos</title>
+<meta name="description" content="Beta de app para institutos, escuelas de idiomas y apoyo escolar: inscripciones con cupo, cuotas y deudores, asistencia, notas y avisos a las familias por WhatsApp.">
+<!--RUBRO:educación-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#fbfcff;--ink:#1d3f8f;--text:#1f2433;--soft:#5b6277;--line:#d9e2f5;--accent:#1d3f8f;--red:#d7263d;--yel:#f6c945;--fc-radius:4px}
+body{color:var(--text);font:16px/1.6 'Lexend',system-ui,sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3{font-weight:700;line-height:1.15;margin:0;color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.hand{font-family:'Kalam',cursive}
+header.top{max-width:960px;margin:0 auto;padding:30px 16px 16px;position:relative}
+header.top::before{content:"";position:absolute;left:4px;top:0;bottom:0;border-left:2px solid #f4a7b0}
+header.top h1{font-size:clamp(32px,8vw,52px)}
+header.top .sub{font-family:'Kalam',cursive;font-size:22px;color:var(--red);margin:2px 0 0;transform:rotate(-1.5deg);display:inline-block}
+header.top button{display:block;margin-top:8px;background:#fff;border:1.5px solid var(--ink);color:var(--ink);padding:3px 10px;font-size:13px;border-radius:4px}
+nav{position:sticky;top:0;z-index:5;background:var(--ink)}
+nav .in{max-width:960px;margin:0 auto;display:flex;overflow-x:auto;padding:0 8px}
+nav button{background:none;border:0;color:#c9d6f5;padding:13px 14px;font-weight:500;white-space:nowrap}
+nav button[aria-current=page]{color:var(--text);background:var(--yel)}
+section[data-view]{padding:24px 0}
+h2{font-size:32px}
+h3{font-size:20px;margin:22px 0 8px}
+.lead{color:var(--soft);margin:6px 0 16px;max-width:60ch}
+.hoja{background:#fff;border:1px solid var(--line);box-shadow:3px 3px 0 var(--line);padding:16px 18px;border-radius:4px}
+label{display:block;font-weight:500;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid #c3cde4;border-radius:4px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:11px 18px;font-weight:500;margin-top:12px}
+.btn.alt{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.y{background:var(--yel);color:var(--text)}
+.btn.sm{padding:4px 10px;margin:0;font-size:14px}
+.split{display:grid;gap:20px}
+@media(min-width:820px){.split{grid-template-columns:1fr 1fr}}
+.curso{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.curso b{color:var(--ink)}
+.cup{font-family:'Kalam',cursive;font-size:20px}
+.cup.full{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--soft);font-size:13px;padding:6px;border-bottom:2px solid var(--ink)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tablew{overflow-x:auto}
+.debe{color:var(--red);font-weight:700}
+.ok{color:#1d7a46;font-weight:500}
+.meses{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}
+.alu{padding:12px 0;border-bottom:1px solid var(--line)}
+.alu .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.meses span{width:26px;height:26px;display:grid;place-items:center;font-size:11px;border:1.5px solid var(--ink);border-radius:3px}
+.meses span.p{background:var(--ink);color:#fff}
+.meses span.d{border-color:var(--red);color:var(--red);font-weight:700}
+.asis button{min-width:84px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:5px 8px;border-radius:4px;font-weight:500}
+.asis button[aria-pressed=true].pr{background:var(--ink);color:#fff}
+.asis button[aria-pressed=true].au{background:var(--red);border-color:var(--red);color:#fff}
+.nota{width:56px;text-align:center;font-family:'Kalam',cursive;font-size:20px;padding:2px;border-color:transparent;background:transparent}
+.nota.baja{color:var(--red)}
+.prom{font-family:'Kalam',cursive;font-size:22px;font-weight:700}
+.prom.baja{color:var(--red);text-decoration:underline wavy}
+.aviso{border-left:4px solid var(--yel);background:#fff;padding:10px 14px;margin-bottom:10px}
+.fam{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fam a.done{opacity:.4}
+.empty{color:var(--soft)}
+.footbar{background:#fff}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 data-nombre>Instituto Horizonte</h1>
+  <p class="sub">Idiomas y apoyo escolar</p>
+  <button type="button" data-renombrar>Cambiar nombre</button>
+</header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="insc">Inscripciones</button><button data-tab="cuotas">Cuotas y deudores</button><button data-tab="clase">Asistencia y notas</button><button data-tab="avisos">Avisos a familias</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="insc">
+    <h2>Inscripciones</h2>
+    <p class="lead">La familia completa el formulario desde el celular. Si el curso no tiene lugar, queda en lista de espera.</p>
+    <div class="split">
+      <form id="fIns" class="hoja"><div class="row"><div><label for="iA">Nombre del alumno</label><input id="iA" required></div><div><label for="iE">Edad</label><input id="iE" type="number" min="4" max="80" required></div></div>
+        <label for="iC">Curso</label><select id="iC"></select>
+        <div class="row"><div><label for="iT">Madre, padre o tutor</label><input id="iT" required></div><div><label for="iW">Celular</label><input id="iW" type="tel" required></div></div>
+        <button class="btn">Inscribir</button></form>
+      <div class="hoja"><h3 style="margin-top:0">Cursos y lugares</h3><div id="cursos"></div></div>
+    </div>
+  </section>
+  <section data-view="cuotas">
+    <h2>Cuotas y deudores</h2>
+    <p class="lead">Cada cuadradito es un mes. Los rojos están sin pagar. Al deudor se le avisa por WhatsApp con un toque.</p>
+    <div class="hoja" style="margin-bottom:14px" id="resCuo"></div>
+    <div class="hoja" id="tCuo"></div>
+  </section>
+  <section data-view="clase">
+    <h2>Asistencia y notas</h2>
+    <p class="lead">El profe toma lista desde el celular. Las notas se promedian solas y las que no llegan a 6 se marcan en rojo.</p>
+    <label for="cSel">Curso</label><select id="cSel" style="max-width:320px"></select>
+    <div class="split" style="margin-top:16px"><div class="hoja"><h3 style="margin-top:0">Lista de hoy</h3><div id="lista"></div></div><div class="hoja tablew"><h3 style="margin-top:0">Notas del trimestre</h3><table id="notas"></table></div></div>
+  </section>
+  <section data-view="avisos">
+    <h2>Avisos a las familias</h2>
+    <p class="lead">Escribí el aviso una vez y mandalo a todas las familias del curso. En la versión completa sale automático a todas juntas.</p>
+    <div class="split">
+      <form id="fAv" class="hoja"><label for="aC">Para</label><select id="aC"></select><label for="aT">Aviso</label><textarea id="aT" rows="4" required placeholder="Ej: El viernes no hay clases por jornada docente."></textarea><button class="btn">Preparar envío</button></form>
+      <div class="hoja"><h3 style="margin-top:0">Enviar a cada familia</h3><div id="fams"><p class="empty">Escribí un aviso para ver la lista.</p></div></div>
+    </div>
+    <h3>Avisos anteriores</h3><div id="hist"></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20educaci%C3%B3n%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-edu';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const CURSOS=[{id:'ing1',n:'Inglés Kids (6 a 9 años)',h:'Lun y mié 17:00',cupo:8,cuota:28000},{id:'ing2',n:'Inglés Teens',h:'Mar y jue 18:30',cupo:10,cuota:32000},{id:'mat',n:'Apoyo de Matemática',h:'Vie 16:00',cupo:6,cuota:22000},{id:'port',n:'Portugués adultos',h:'Sáb 10:00',cupo:12,cuota:30000}];
+const MESES=['mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const D={al:[
+ {id:'a1',n:'Tiziano Molina',e:8,c:'ing1',t:'Verónica Molina',tel:'2944 510001',pag:10,asis:{},notas:[8,7,9]},
+ {id:'a2',n:'Martina Sosa',e:7,c:'ing1',t:'Javier Sosa',tel:'2944 510002',pag:8,asis:{},notas:[6,5,7]},
+ {id:'a3',n:'Bautista Rey',e:9,c:'ing1',t:'Carla Rey',tel:'2944 510003',pag:10,asis:{},notas:[9,9,10]},
+ {id:'a4',n:'Emma Gutiérrez',e:14,c:'ing2',t:'Luis Gutiérrez',tel:'2944 510004',pag:9,asis:{},notas:[7,8,6]},
+ {id:'a5',n:'Joaquín Díaz',e:15,c:'ing2',t:'Paula Díaz',tel:'2944 510005',pag:10,asis:{},notas:[4,6,5]},
+ {id:'a6',n:'Valentín Ruiz',e:12,c:'mat',t:'Andrea Ruiz',tel:'2944 510006',pag:7,asis:{},notas:[5,6,7]},
+ {id:'a7',n:'Mía Ferreyra',e:11,c:'mat',t:'Diego Ferreyra',tel:'2944 510007',pag:10,asis:{},notas:[8,8,9]},
+ {id:'a8',n:'Graciela Paz',e:54,c:'port',t:'Graciela Paz',tel:'2944 510008',pag:10,asis:{},notas:[9,8,9]}],
+ espera:[],hist:[]};
+let S={};['al','espera','hist'].forEach(k=>S[k]=store.get(k,D[k]));
+const save=k=>store.set(k,S[k]);
+const cur=id=>CURSOS.find(c=>c.id===id);
+const mesAct=Math.max(0,Math.min(9,new Date().getMonth()-2));
+const deuda=a=>Math.max(0,mesAct+1-a.pag);
+
+function rInsc(){$('#iC').innerHTML=CURSOS.map(c=>{const n=S.al.filter(a=>a.c===c.id).length;return `<option value="${c.id}">${c.n}, ${c.h}${n>=c.cupo?' (lista de espera)':''}</option>`}).join('');
+ $('#cursos').innerHTML=CURSOS.map(c=>{const n=S.al.filter(a=>a.c===c.id).length,esp=S.espera.filter(a=>a.c===c.id).length;return `<div class="curso"><span><b>${c.n}</b><br><span style="color:var(--soft);font-size:14px">${c.h}. ${money(c.cuota)} por mes${esp?`. ${esp} en espera`:''}</span></span><span class="cup ${n>=c.cupo?'full':''}">${n}/${c.cupo}</span></div>`}).join('')}
+$('#fIns').onsubmit=e=>{e.preventDefault();const c=$('#iC').value,a={id:uid(),n:$('#iA').value.trim(),e:+$('#iE').value,c,t:$('#iT').value.trim(),tel:$('#iW').value.trim(),pag:mesAct,asis:{},notas:[]};
+ if(S.al.filter(x=>x.c===c).length>=cur(c).cupo){S.espera.push(a);save('espera');toast(`${cur(c).n} está completo. ${a.n} quedó en lista de espera.`)}else{S.al.push(a);save('al');toast(`${a.n} inscripto en ${cur(c).n}`)}e.target.reset();rInsc()};
+
+function rCuotas(){const deud=S.al.filter(a=>deuda(a)>0),tot=deud.reduce((s,a)=>s+deuda(a)*cur(a.c).cuota,0);
+ $('#resCuo').innerHTML=`<span class="hand" style="font-size:22px">${deud.length} familias deben un total de <span class="debe">${money(tot)}</span></span>`;
+ $('#tCuo').innerHTML=[...S.al].sort((a,b)=>deuda(b)-deuda(a)).map(a=>{const d=deuda(a),c=cur(a.c);return `<div class="alu"><div class="top"><span><b>${esc(a.n)}</b><br><span style="color:var(--soft);font-size:13px">${esc(c.n)}</span></span>${d?`<span class="debe">Debe ${d} ${d>1?'meses':'mes'}</span>`:'<span class="ok">Al día</span>'}</div><div class="meses">${MESES.slice(0,mesAct+1).map((m,i)=>`<span class="${i<a.pag?'p':'d'}" title="${m}">${m[0].toUpperCase()}</span>`).join('')}</div>${d?`<div style="display:flex;gap:6px;margin-top:8px"><a class="btn alt sm" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Hola ${a.t.split(' ')[0]}! Te recordamos que la cuota de ${a.n.split(' ')[0]} de ${MESES[a.pag]} está pendiente (${money(c.cuota)}). Alias: instituto.horizonte. Gracias!`,'549'+a.tel.replace(/\D/g,''))}">Avisar</a> <button class="btn sm" data-pag="${a.id}">Cobrar mes</button></div>`:''}</div>`}).join('')}
+$('#tCuo').onclick=e=>{const id=e.target.dataset.pag;if(!id)return;const a=S.al.find(x=>x.id===id);a.pag++;save('al');rCuotas();toast(`Cobrada la cuota de ${MESES[a.pag-1]}`)};
+
+function rClase(){const sel=$('#cSel').value||CURSOS[0].id;$('#cSel').innerHTML=CURSOS.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${c.n}</option>`).join('');
+ const l=S.al.filter(a=>a.c===sel),h=hoyISO();
+ $('[data-view=clase] h3').textContent=`Lista de hoy, ${diaSemana(h)} ${fechaCorta(h)}`;
+ $('#lista').innerHTML=l.map(a=>`<div class="fam asis"><span>${esc(a.n)}</span><span><button type="button" class="pr" data-as="${a.id}" data-v="P" aria-pressed="${a.asis[h]==='P'}">Presente</button> <button type="button" class="au" data-as="${a.id}" data-v="A" aria-pressed="${a.asis[h]==='A'}">Ausente</button></span></div>`).join('')+`<p class="hand" style="font-size:19px;margin:10px 0 0">${l.filter(a=>a.asis[h]==='P').length} presentes, ${l.filter(a=>a.asis[h]==='A').length} ausentes</p>`;
+ $('#notas').innerHTML=`<tr><th>Alumno</th><th>Ev. 1</th><th>Ev. 2</th><th>Ev. 3</th><th>Prom.</th></tr>`+l.map(a=>{const ns=a.notas.filter(n=>n>0),p=ns.length?ns.reduce((x,y)=>x+y,0)/ns.length:0;return `<tr><td>${esc(a.n)}</td>${[0,1,2].map(i=>`<td><input class="nota ${a.notas[i]&&a.notas[i]<6?'baja':''}" type="number" min="1" max="10" value="${a.notas[i]||''}" data-no="${a.id}" data-i="${i}" aria-label="Nota ${i+1} de ${esc(a.n)}"></td>`).join('')}<td class="prom ${p&&p<6?'baja':''}">${p?p.toFixed(1).replace('.',','):'-'}</td></tr>`}).join('')}
+$('#cSel').onchange=rClase;
+$('#lista').onclick=e=>{const b=e.target.closest('[data-as]');if(!b)return;S.al.find(a=>a.id===b.dataset.as).asis[hoyISO()]=b.dataset.v;save('al');rClase()};
+$('#notas').onchange=e=>{const id=e.target.dataset.no;if(!id)return;const v=Math.max(0,Math.min(10,+e.target.value||0));S.al.find(a=>a.id===id).notas[+e.target.dataset.i]=v;save('al');rClase()};
+
+function rAvisos(){$('#aC').innerHTML=`<option value="todos">Todas las familias</option>`+CURSOS.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');
+ $('#hist').innerHTML=S.hist.map(h=>`<div class="aviso"><b>${fechaCorta(h.f)}, ${esc(h.para)}</b><br>${esc(h.t)}</div>`).join('')||'<p class="empty">Todavía no se mandaron avisos.</p>'}
+$('#fAv').onsubmit=e=>{e.preventDefault();const c=$('#aC').value,t=$('#aT').value.trim(),l=S.al.filter(a=>c==='todos'||a.c===c);
+ $('#fams').innerHTML=l.map(a=>`<div class="fam"><span>${esc(a.t)}<br><span style="color:var(--soft);font-size:13px">por ${esc(a.n.split(' ')[0])}</span></span><a class="btn y sm" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Hola ${a.t.split(' ')[0]}! ${t}\n${store.get('nombre','Instituto Horizonte')}`,'549'+a.tel.replace(/\D/g,''))}" onclick="this.classList.add('done');this.textContent='Enviado'">Enviar</a></div>`).join('');
+ S.hist.unshift({f:hoyISO(),para:c==='todos'?'Todas las familias':cur(c).n,t});save('hist');rAvisos();toast(`Aviso listo para ${l.length} familias`)};
+
+setupNombre('Instituto Horizonte');
+setupTabs(id=>({insc:rInsc,cuotas:rCuotas,clase:rClase,avisos:rAvisos})[id]());
+</script>
+</body>
+</html>

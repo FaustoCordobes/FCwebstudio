@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo servicio técnico y oficios: órdenes de reparación con seguimiento</title>
+<meta name="description" content="Beta de app para talleres mecánicos y service de celulares o PC: órdenes de reparación con estados, presupuesto por WhatsApp, seguimiento para el cliente e historial por equipo o patente.">
+<!--RUBRO:servicio técnico y oficios-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;700;900&family=Chivo+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#eceef0;--ink:#232b31;--soft:#5d6872;--line:#c5ccd2;--accent:#ff7a00;--blue:#2b4c9b;--paper:#fff;--ok:#2a8a4a;--fc-radius:2px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Chivo',system-ui,sans-serif}
+h1,h2,h3{font-weight:900;line-height:1.05;margin:0}
+.mono{font-family:'Chivo Mono',monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{background:var(--ink);color:#fff;border-bottom:8px solid var(--accent);background-image:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(255,255,255,.04) 14px 28px)}
+header.top .in{max-width:1080px;margin:0 auto;padding:22px 16px 18px;display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+header.top h1{font-size:clamp(32px,8vw,54px)}
+header.top p{margin:4px 0 0;color:#c4ccd3}
+header.top button{background:none;border:1.5px solid #fff;color:#fff;padding:4px 10px;font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav .in{max-width:1080px;margin:0 auto;display:flex;gap:0;overflow-x:auto;padding:0 16px}
+nav button{background:none;border:0;padding:13px 14px;font-weight:700;white-space:nowrap;color:var(--soft)}
+nav button[aria-current=page]{color:var(--ink);background:var(--paper);box-shadow:inset 0 4px 0 var(--accent)}
+section[data-view]{padding:22px 0}
+h2{font-size:34px}
+h3{font-size:19px;margin:20px 0 8px}
+.lead{color:var(--soft);margin:6px 0 16px;max-width:62ch}
+.tablero{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px}
+.col{background:#dde1e5;padding:8px}
+.col h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between}
+.ot{display:block;width:100%;text-align:left;background:var(--paper);border:0;border-left:4px solid var(--blue);padding:10px;margin-bottom:8px;font-size:15px;line-height:1.35}
+.ot .num{font-family:'Chivo Mono',monospace;font-size:13px;color:var(--soft)}
+.ot.urg{border-left-color:var(--accent)}
+.btn{background:var(--ink);color:#fff;border:0;padding:11px 18px;font-weight:700;margin-top:12px}
+.btn.or{background:var(--accent);color:var(--ink)}
+.btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
+.btn.sm{padding:5px 12px;margin:0;font-size:14px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);background:var(--paper);border-radius:0}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.orden{background:var(--paper);padding:18px;border-top:6px solid var(--blue)}
+.orden .hd{display:flex;justify-content:space-between;align-items:start;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:8px}
+.talon{margin-top:18px;border-top:2px dashed var(--soft);padding-top:14px;position:relative;display:flex;gap:14px;align-items:center}
+.talon::before{content:"Cortar y entregar al cliente";position:absolute;top:-11px;left:12px;background:var(--paper);padding:0 6px;font-size:12px;color:var(--soft)}
+.talon svg{width:90px;height:90px;flex:none}
+.track{list-style:none;padding:0;margin:16px 0;display:grid;gap:0}
+.track li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding-bottom:14px;position:relative}
+.track li::before{content:"";position:absolute;left:15px;top:30px;bottom:0;width:3px;background:var(--line)}
+.track li:last-child::before{display:none}
+.track li.done::before{background:var(--ok)}
+.track .dot{width:32px;height:32px;border-radius:50%;border:3px solid var(--line);background:var(--paper);display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--soft)}
+.track li.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.track li.now .dot{border-color:var(--accent);color:var(--ink)}
+.track li.now b{color:var(--ink)}
+.track b{display:block}
+.track span{color:var(--soft);font-size:14px}
+.split{display:grid;gap:20px}
+@media(min-width:820px){.split{grid-template-columns:1fr 1fr}}
+table{width:100%;border-collapse:collapse;background:var(--paper)}
+td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft)}
+.empty{color:var(--soft)}
+.footbar{--foot-border:8px solid var(--accent)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1 data-nombre>Taller Bujía</h1><p>Mecánica, service de celulares y PC</p></div>
+  <button type="button" data-renombrar>Cambiar nombre</button>
+</div></header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="tablero">Órdenes</button><button data-tab="nueva">Nueva orden</button><button data-tab="seg">Seguimiento del cliente</button><button data-tab="hist">Historial</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="tablero">
+    <h2>Órdenes de reparación</h2>
+    <p class="lead">Cada equipo o vehículo tiene su orden. Tocala para cargar el diagnóstico, mandar el presupuesto o avanzar de estado. Las naranjas están atrasadas.</p>
+    <p class="lead" style="font-size:14px;margin:-6px 0 10px">En el celular, deslizá hacia el costado para ver todos los estados.</p><div class="tablero" id="tab"></div>
+  </section>
+  <section data-view="nueva">
+    <h2>Nueva orden</h2>
+    <p class="lead">Al recibir el equipo se carga la orden. El cliente se lleva el talón con el número para seguir la reparación desde su celular.</p>
+    <div class="split">
+      <form id="fOT" class="orden">
+        <label for="oT">Tipo</label><select id="oT"><option>Celular</option><option>Computadora</option><option>Auto</option><option>Moto</option></select>
+        <div class="row"><div><label for="oM">Marca y modelo</label><input id="oM" required placeholder="Ej: Samsung A54"></div><div><label for="oS" id="oSL">IMEI o número de serie</label><input id="oS" required></div></div>
+        <label for="oF">Falla que cuenta el cliente</label><textarea id="oF" rows="2" required></textarea>
+        <div class="row"><div><label for="oC">Cliente</label><input id="oC" required></div><div><label for="oW">Celular</label><input id="oW" type="tel" required></div></div>
+        <div class="row"><div><label for="oE">Fecha estimada</label><input id="oE" type="date"></div><div><label for="oA">Accesorios que deja</label><input id="oA" placeholder="Ej: cargador, funda"></div></div>
+        <button class="btn or">Crear orden</button>
+      </form>
+      <div id="talon"></div>
+    </div>
+  </section>
+  <section data-view="seg">
+    <h2>¿Cómo va mi reparación?</h2>
+    <p class="lead">Esto es lo que ve el cliente al escanear el QR del talón o escribir su número de orden.</p>
+    <form id="fSeg" style="display:flex;max-width:420px"><label class="sr" for="sN">Número de orden</label><input id="sN" class="mono" placeholder="Ej: OT-1042"><button class="btn" style="margin:0">Buscar</button></form>
+    <div id="seg" style="max-width:520px"></div>
+  </section>
+  <section data-view="hist">
+    <h2>Historial</h2>
+    <p class="lead">Buscá por patente, IMEI, modelo o cliente y mirá todo lo que se le hizo a ese equipo.</p>
+    <input id="hB" placeholder="Ej: AE123CD, iPhone o Romero" aria-label="Buscar en el historial" style="max-width:420px">
+    <div id="hRes" style="margin-top:14px"></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20servicio%20t%C3%A9cnico%20y%20oficios%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-tecnico';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const EST=['Recibido','En diagnóstico','Esperando aprobación','En reparación','Listo para retirar','Entregado'];
+const D={ots:[
+ {id:'OT-1038',tipo:'Auto',mod:'Volkswagen Gol Trend',ser:'AE123CD',falla:'Ruido al frenar',cli:'Raúl Romero',tel:'2944 520101',in:hoyISO(-6),est:5,diag:'Pastillas y discos delanteros gastados',pres:185000,eta:hoyISO(-2),log:[]},
+ {id:'OT-1039',tipo:'Celular',mod:'Samsung A54',ser:'352099110223344',falla:'Pantalla rota, no responde el táctil',cli:'Lucía Benítez',tel:'2944 520202',in:hoyISO(-3),est:3,diag:'Cambio de módulo de pantalla',pres:98000,eta:hoyISO(1),log:[]},
+ {id:'OT-1040',tipo:'Computadora',mod:'Notebook Lenovo IdeaPad 3',ser:'PF3K2Z1X',falla:'Muy lenta, se calienta',cli:'Estudio Paredes',tel:'2944 520303',in:hoyISO(-2),est:2,diag:'Limpieza, pasta térmica y cambio a disco SSD',pres:72000,eta:hoyISO(2),log:[]},
+ {id:'OT-1041',tipo:'Auto',mod:'Toyota Hilux',ser:'AD456EF',falla:'Service de 60.000 km',cli:'Raúl Romero',tel:'2944 520101',in:hoyISO(-1),est:1,diag:'',pres:0,eta:hoyISO(1),log:[]},
+ {id:'OT-1042',tipo:'Celular',mod:'iPhone 12',ser:'356711223344556',falla:'No carga',cli:'Martín Ávila',tel:'2944 520404',in:hoyISO(-5),est:4,diag:'Cambio de pin de carga',pres:45000,eta:hoyISO(-1),log:[]},
+ {id:'OT-1043',tipo:'Moto',mod:'Honda Wave 110',ser:'A123BCD',falla:'No arranca en frío',cli:'Joel Castro',tel:'2944 520505',in:hoyISO(0),est:0,diag:'',pres:0,eta:hoyISO(2),log:[]}]};
+let S={ots:store.get('ots',D.ots)};
+const save=()=>store.set('ots',S.ots);
+const ot=id=>S.ots.find(o=>o.id.toLowerCase()===String(id).trim().toLowerCase());
+const atrasada=o=>o.est<4&&o.eta&&o.eta<hoyISO();
+
+function rTab(){$('#tab').innerHTML=EST.slice(0,5).map((e,i)=>{const l=S.ots.filter(o=>o.est===i);return `<div class="col"><h3><span>${e}</span><span>${l.length}</span></h3>${l.map(o=>`<button type="button" class="ot ${atrasada(o)?'urg':''}" data-ot="${o.id}"><span class="num">${o.id}, ${o.tipo}</span><br><b>${esc(o.mod)}</b><br>${esc(o.cli)}${o.pres?`<br>${money(o.pres)}`:''}</button>`).join('')||'<p class="empty" style="font-size:14px">Vacío</p>'}</div>`}).join('')}
+$('#tab').onclick=e=>{const b=e.target.closest('[data-ot]');if(b)detalle(b.dataset.ot)};
+function detalle(id){const o=ot(id);
+ const msgPres=`Hola ${o.cli.split(' ')[0]}! Revisamos tu ${o.mod} (orden ${o.id}). Diagnóstico: ${o.diag}. Presupuesto: ${money(o.pres)}. ¿Nos confirmás para hacer el trabajo? Respondé SÍ por acá.`;
+ const msgListo=`Hola ${o.cli.split(' ')[0]}! Tu ${o.mod} (orden ${o.id}) ya está listo para retirar. Total: ${money(o.pres)}. Te esperamos.`;
+ modal(`<div class="orden" style="padding:0;border:0"><div class="hd"><div><span class="mono">${o.id}</span><h2 style="font-size:26px">${esc(o.mod)}</h2>${esc(o.tipo)}, ${esc(o.ser)}</div><span class="mono" style="font-size:13px">Entró ${fechaCorta(o.in)}</span></div>
+ <p style="margin:6px 0"><b>Cliente:</b> ${esc(o.cli)}, ${esc(o.tel)}<br><b>Falla:</b> ${esc(o.falla)}<br><b>Estado:</b> ${EST[o.est]}</p>
+ ${o.est<=2?`<form id="fD"><label for="dD">Diagnóstico</label><textarea id="dD" rows="2">${esc(o.diag)}</textarea><label for="dP">Presupuesto</label><input id="dP" type="number" value="${o.pres||''}"><button class="btn alt">Guardar diagnóstico</button></form>`:''}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+ ${o.est===2&&o.pres?`<a class="btn or" style="text-decoration:none;margin:0" target="_blank" rel="noopener" href="${waLink(msgPres,'549'+o.tel.replace(/\D/g,''))}">Mandar presupuesto</a>`:''}
+ ${o.est===4?`<a class="btn or" style="text-decoration:none;margin:0" target="_blank" rel="noopener" href="${waLink(msgListo,'549'+o.tel.replace(/\D/g,''))}">Avisar que está listo</a>`:''}
+ ${o.est<5?`<button class="btn" style="margin:0" id="dAv">${o.est===2?'El cliente aprobó':'Pasar a: '+EST[o.est+1]}</button>`:''}</div></div>`,d=>{
+  $('#fD',d)?.addEventListener('submit',ev=>{ev.preventDefault();o.diag=$('#dD',d).value.trim();o.pres=+$('#dP',d).value||0;if(o.est<2&&o.diag&&o.pres)o.est=2;save();detalle(id);rTab();toast('Diagnóstico guardado')});
+  $('#dAv',d)?.addEventListener('click',()=>{if(o.est===1&&!o.pres)return toast('Cargá el diagnóstico y el presupuesto primero');o.est++;o.log.push([hoyISO(),EST[o.est]]);save();closeModal();rTab();toast(`${o.id}: ${EST[o.est]}`)})})}
+
+function rNueva(){if(!$('#oE').value)$('#oE').value=hoyISO(3)}
+$('#oT').onchange=e=>{const v=e.target.value;$('#oSL').textContent=v==='Celular'?'IMEI':v==='Computadora'?'Número de serie':'Patente'};
+$('#fOT').onsubmit=e=>{e.preventDefault();const n=Math.max(...S.ots.map(o=>+o.id.slice(3)))+1;
+ const o={id:'OT-'+n,tipo:$('#oT').value,mod:$('#oM').value.trim(),ser:$('#oS').value.trim().toUpperCase(),falla:$('#oF').value.trim()+($('#oA').value?` (deja: ${$('#oA').value.trim()})`:''),cli:$('#oC').value.trim(),tel:$('#oW').value.trim(),in:hoyISO(),est:0,diag:'',pres:0,eta:$('#oE').value,log:[]};
+ S.ots.push(o);save();e.target.reset();rNueva();
+ $('#talon').innerHTML=`<div class="orden"><div class="hd"><div><b>${esc(store.get('nombre','Taller Bujía'))}</b><br><span style="font-size:14px;color:var(--soft)">Orden creada</span></div><span class="mono" style="font-size:22px;font-weight:600">${o.id}</span></div>${esc(o.tipo)}: ${esc(o.mod)}<br>${esc(o.cli)}<div class="talon">${qrSVG(o.id,90)}<div><b class="mono" style="font-size:20px">${o.id}</b><br>Escaneá o entrá al link para ver cómo va tu reparación.<br>Fecha estimada: ${fechaCorta(o.eta)}</div></div></div><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Hola ${o.cli.split(' ')[0]}! Recibimos tu ${o.mod}. Tu número de orden es ${o.id}. Te avisamos por acá cuando tengamos el diagnóstico.`,'549'+o.tel.replace(/\D/g,''))}">Mandar el talón por WhatsApp</a>`;
+ toast(`Orden ${o.id} creada`)};
+
+function rSeg(id){const o=id?ot(id):null;
+ if(!id){$('#seg').innerHTML='<p class="empty" style="margin-top:14px">Probá con OT-1039 o OT-1042.</p>';return}
+ if(!o){$('#seg').innerHTML='<p style="margin-top:14px">No encontramos esa orden. Revisá el número en tu talón.</p>';return}
+ $('#seg').innerHTML=`<div class="orden" style="margin-top:14px"><span class="mono">${o.id}</span><h3 style="margin:2px 0 0">${esc(o.mod)}</h3><ol class="track">${EST.map((e,i)=>`<li class="${i<o.est||o.est===5?'done':i===o.est?'now':''}"><span class="dot">${i<o.est||o.est===5?'✓':i+1}</span><span><b>${e}</b><span>${i===o.est&&o.est<5?(i===2?`Presupuesto ${money(o.pres)}. Te escribimos por WhatsApp para que lo apruebes.`:i===4?'Ya podés pasar a buscarlo.':`Fecha estimada: ${fechaCorta(o.eta)}`):''}</span></span></li>`).join('')}</ol></div>`}
+$('#fSeg').onsubmit=e=>{e.preventDefault();rSeg($('#sN').value)};
+
+function rHist(){const q=($('#hB').value||'').toLowerCase().replace(/\s/g,'');
+ const l=S.ots.filter(o=>!q||(o.ser+o.mod+o.cli).toLowerCase().replace(/\s/g,'').includes(q)).sort((a,b)=>b.in.localeCompare(a.in));
+ const grupos={};l.forEach(o=>(grupos[o.ser]=grupos[o.ser]||[]).push(o));
+ $('#hRes').innerHTML=Object.values(grupos).map(g=>`<h3>${esc(g[0].mod)} <span class="mono" style="font-weight:400;font-size:14px">${esc(g[0].ser)}</span></h3><table><tr><th>Fecha</th><th>Orden</th><th>Trabajo</th><th>Importe</th></tr>${g.map(o=>`<tr><td>${fechaCorta(o.in)}</td><td class="mono">${o.id}</td><td>${esc(o.diag||o.falla)}<br><span style="color:var(--soft);font-size:13px">${EST[o.est]}</span></td><td>${o.pres?money(o.pres):'-'}</td></tr>`).join('')}</table>`).join('')||'<p class="empty">Sin resultados.</p>'}
+$('#hB').oninput=rHist;
+
+setupNombre('Taller Bujía');
+setupTabs(id=>({tablero:rTab,nueva:rNueva,seg:()=>rSeg(),hist:rHist})[id]());
+</script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo salud: turnos por profesional, recordatorios y fichas</title>
+<meta name="description" content="Beta de app para consultorios, odontología, kinesiología y veterinarias: agenda por profesional sin superposición, recordatorios por WhatsApp, presupuestos y ficha del paciente o de la mascota.">
+<!--RUBRO:salud-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#fff;--ink:#1b2b4a;--soft:#4f5d78;--line:#d3dbe8;--sky:#e6f0fa;--accent:#2563a8;--coral:#e4572e;--ok:#2e7d4f;--fc-radius:6px}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif}
+h1,h2,h3{font-weight:700;line-height:1.15;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.top{background:var(--sky)}
+header.top .in{max-width:1040px;margin:0 auto;padding:20px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header.top h1{font-size:clamp(26px,6.5vw,38px);display:flex;align-items:center;gap:12px}
+header.top h1::before{content:"";width:30px;height:30px;flex:none;background:linear-gradient(var(--coral),var(--coral)) center/30% 100% no-repeat,linear-gradient(var(--coral),var(--coral)) center/100% 30% no-repeat}
+header.top p{margin:4px 0 0;color:var(--soft)}
+.modo{display:flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}
+.modo button{border:0;background:#fff;padding:7px 12px;font-weight:700}
+.modo button[aria-pressed=true]{background:var(--ink);color:#fff}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .in{max-width:1040px;margin:0 auto;padding:0 16px;display:flex;gap:22px;overflow-x:auto}
+nav button{background:none;border:0;padding:14px 0 11px;font-weight:700;border-bottom:3px solid transparent;white-space:nowrap;color:var(--soft)}
+nav button[aria-current=page]{color:var(--ink);border-bottom-color:var(--coral)}
+section[data-view]{padding:24px 0}
+h2{font-size:30px}
+h3{font-size:20px;margin:22px 0 8px}
+.lead{color:var(--soft);margin:6px 0 16px;max-width:62ch}
+.dsel{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.dsel button{border:2px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;font-weight:700;white-space:nowrap;line-height:1.2}
+.dsel button span{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.dsel button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.dsel button[aria-pressed=true] span{color:#cfd8e8}
+.agenda{display:grid;grid-template-columns:54px repeat(3,minmax(150px,1fr));overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.agenda .h{position:sticky;top:0;background:var(--sky);padding:8px;font-weight:700;border-bottom:1px solid var(--line);font-size:15px;line-height:1.2}
+.agenda .h small{display:block;font-weight:400;color:var(--soft)}
+.agenda .hr{font-size:13px;color:var(--soft);padding:4px 6px;border-top:1px solid var(--line)}
+.agenda .cell{border-top:1px solid var(--line);border-left:1px solid var(--line);min-height:46px;position:relative}
+.agenda .cell>button.vac{width:100%;height:100%;border:0;background:none;color:#b4c0d3;font-size:13px}
+.agenda .cell>button.vac:hover,.agenda .cell>button.vac:focus-visible{color:var(--accent);background:var(--sky)}
+.turno{position:absolute;left:3px;right:3px;top:3px;z-index:1;border:0;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);text-align:left;padding:4px 8px;font-size:14px;line-height:1.2;border-radius:4px;overflow:hidden}
+.turno b{display:block}
+.turno.aus{opacity:.55;text-decoration:line-through}
+.turno.ok b::after{content:" ✓";color:var(--ok)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:11px 18px;font-weight:700;margin-top:12px}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn.coral{background:var(--coral)}
+.btn.sm{padding:5px 12px;margin:0;font-size:15px}
+label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:10px}
+.lst{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chk{color:var(--ok);font-weight:700}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft)}
+td.n{text-align:right}
+.split{display:grid;gap:22px}
+@media(min-width:820px){.split{grid-template-columns:1fr 1fr}}
+.ficha{background:var(--sky);border-radius:6px;padding:16px}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}
+.ficha dt{color:var(--soft)}
+.ficha dd{margin:0;font-weight:700}
+.nota{border-left:3px solid var(--accent);padding:2px 0 2px 10px;margin:8px 0;font-size:15px}
+.alerta{color:var(--coral);font-weight:700}
+.plist button{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:6px}
+.plist button[aria-pressed=true]{border:2px solid var(--ink)}
+.empty{color:var(--soft)}
+.footbar{--foot-border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1 data-nombre>Consultorios del Parque</h1><p id="hSub">Turnos, recordatorios y fichas de pacientes</p></div>
+  <div style="display:grid;gap:8px;justify-items:end"><div class="modo" role="group" aria-label="Tipo de centro"><button data-m="h">Consultorio</button><button data-m="v">Veterinaria</button></div><button class="btn alt sm" type="button" data-renombrar>Cambiar nombre</button></div>
+</div></header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="agenda">Agenda</button><button data-tab="record">Recordatorios</button><button data-tab="presu">Presupuestos</button><button data-tab="fichas" id="tabFichas">Fichas</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="agenda">
+    <h2>Agenda por profesional</h2>
+    <p class="lead">Tocá un horario libre para dar un turno. La app no deja superponer turnos del mismo profesional.</p>
+    <div class="dsel" id="dsel"></div>
+    <p class="lead" style="font-size:14px;margin:0 0 6px">En el celular, deslizá la grilla hacia el costado para ver a todos los profesionales.</p><div class="agenda" id="agenda"></div>
+  </section>
+  <section data-view="record">
+    <h2>Recordatorios de mañana</h2>
+    <p class="lead">Un día antes se le avisa a cada paciente. Así bajan las ausencias. En la versión completa se mandan solos.</p>
+    <div id="recs"></div>
+  </section>
+  <section data-view="presu">
+    <h2>Presupuestos</h2>
+    <p class="lead">Armá el presupuesto con las prestaciones, elegí en cuántas cuotas y mandalo por WhatsApp.</p>
+    <div class="split"><div>
+      <label for="pPac">Para</label><select id="pPac"></select>
+      <label for="pPre">Prestación</label><div style="display:flex;gap:8px"><select id="pPre"></select><button class="btn alt sm" id="pAdd" type="button" style="white-space:nowrap">Agregar</button></div>
+      <table id="pTab" style="margin-top:12px"></table>
+      <div class="row"><div><label for="pCuo">Cuotas</label><select id="pCuo"><option value="1">1 pago</option><option value="3">3 cuotas</option><option value="6">6 cuotas</option></select></div><div><label for="pDesc">Descuento obra social (%)</label><input id="pDesc" type="number" min="0" max="100" value="0"></div></div>
+      <div id="pTot" style="font-size:22px;font-weight:700;margin-top:12px" aria-live="polite"></div>
+      <button class="btn coral" id="pSend" type="button">Mandar por WhatsApp</button>
+    </div><div><h3 style="margin-top:0">Enviados</h3><div id="pHist"></div></div></div>
+  </section>
+  <section data-view="fichas">
+    <h2 id="fTit">Fichas</h2>
+    <p class="lead" id="fLead"></p>
+    <div class="split"><div><input id="fBus" placeholder="Buscar por nombre" aria-label="Buscar"><div class="plist" id="plist" style="margin-top:10px"></div><button class="btn alt" id="fNew" type="button">Nueva ficha</button></div><div id="ficha"></div></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20salud%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-salud';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const PROF={h:[{id:'a',n:'Dra. Paula Ibáñez',e:'Odontología',c:'#2563a8'},{id:'b',n:'Lic. Martín Sosa',e:'Kinesiología',c:'#2e7d4f'},{id:'c',n:'Dr. Hugo Peralta',e:'Clínica médica',c:'#b5530e'}],
+ v:[{id:'a',n:'Vet. Carla Méndez',e:'Clínica general',c:'#2563a8'},{id:'b',n:'Vet. Diego Funes',e:'Cirugía',c:'#2e7d4f'},{id:'c',n:'Peluquería canina',e:'Baño y corte',c:'#b5530e'}]};
+const PREST={h:[['Consulta',18000],['Limpieza dental',32000],['Arreglo (resina)',45000],['Tratamiento de conducto',190000],['Corona',260000],['Sesión de kinesiología',15000]],v:[['Consulta',16000],['Vacuna antirrábica',14000],['Vacuna séxtuple',19000],['Castración',85000],['Análisis de sangre',28000],['Baño y corte',22000]]};
+const D={
+ pac:{h:[{id:'p1',n:'Rosa Benítez',tel:'2944 511223',nac:'1958',os:'PAMI',al:'Penicilina',notas:[[hoyISO(-30),'Control. Se indica limpieza.']]},{id:'p2',n:'Lucas Ortiz',tel:'2944 609988',nac:'1991',os:'OSDE',al:'',notas:[[hoyISO(-7),'Esguince de tobillo. 8 sesiones.']]},{id:'p3',n:'Ana Quiroga',tel:'2944 440077',nac:'1984',os:'Particular',al:'',notas:[]}],
+      v:[{id:'m1',n:'Toby',tel:'2944 511223',dueno:'Rosa Benítez',esp:'Perro',raza:'Mestizo',nac:'2019',vac:hoyISO(5),notas:[[hoyISO(-40),'Desparasitado. Peso 14 kg.']]},{id:'m2',n:'Mishi',tel:'2944 609988',dueno:'Lucas Ortiz',esp:'Gato',raza:'Común europeo',nac:'2022',vac:hoyISO(-3),notas:[]},{id:'m3',n:'Lola',tel:'2944 440077',dueno:'Ana Quiroga',esp:'Perro',raza:'Caniche',nac:'2017',vac:hoyISO(60),notas:[]}]},
+ tur:{h:[{id:'t1',f:hoyISO(),p:'a',h:'09:00',dur:60,pac:'p1',mot:'Limpieza',st:''},{id:'t2',f:hoyISO(),p:'b',h:'09:30',dur:30,pac:'p2',mot:'Sesión 3 de 8',st:'ok'},{id:'t3',f:hoyISO(),p:'c',h:'11:00',dur:30,pac:'p3',mot:'Control anual',st:''},{id:'t4',f:hoyISO(1),p:'a',h:'10:00',dur:30,pac:'p3',mot:'Arreglo',st:''},{id:'t5',f:hoyISO(1),p:'b',h:'09:00',dur:30,pac:'p2',mot:'Sesión 4 de 8',st:''}],
+      v:[{id:'t1',f:hoyISO(),p:'a',h:'09:30',dur:30,pac:'m1',mot:'Vacunas',st:''},{id:'t2',f:hoyISO(),p:'c',h:'10:00',dur:60,pac:'m3',mot:'Baño y corte',st:''},{id:'t3',f:hoyISO(1),p:'b',h:'09:00',dur:60,pac:'m2',mot:'Castración',st:''}]},
+ pres:{h:[],v:[]},rec:{h:[],v:[]}
+};
+let M=store.get('modo','h');
+let S={};['pac','tur','pres','rec'].forEach(k=>S[k]=store.get(k,D[k]));
+const save=k=>store.set(k,S[k]);
+const pac=id=>S.pac[M].find(p=>p.id===id);
+const HS=[];for(let m=8*60+30;m<13*60;m+=30)HS.push(`${String(m/60|0).padStart(2,'0')}:${m%60?'30':'00'}`);
+const toMin=h=>+h.slice(0,2)*60+ +h.slice(3);
+let dia=hoyISO();
+
+function modo(){$$('.modo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===M));
+ $('#hSub').textContent=M==='h'?'Turnos, recordatorios y fichas de pacientes':'Turnos, vacunas y fichas de mascotas';
+ $('#tabFichas').textContent=M==='h'?'Pacientes':'Mascotas';}
+$$('.modo button').forEach(b=>b.onclick=()=>{M=b.dataset.m;store.set('modo',M);fichaSel=null;modo();go(store.get('_tab','agenda'))});
+
+function rAgenda(){
+ $('#dsel').innerHTML=Array.from({length:7},(_,i)=>hoyISO(i)).filter(d=>new Date(d+'T12:00').getDay()%6).map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===dia}">${d===hoyISO()?'Hoy':diaSemana(d)}<span>${fechaCorta(d)}</span></button>`).join('');
+ const P=PROF[M],T=S.tur[M].filter(t=>t.f===dia);
+ let h=`<div class="h"></div>`+P.map(p=>`<div class="h" style="border-top:4px solid ${p.c}">${esc(p.n)}<small>${esc(p.e)}</small></div>`).join('');
+ HS.forEach(hr=>{h+=`<div class="hr">${hr}</div>`;P.forEach(p=>{const t=T.find(x=>x.p===p.id&&x.h===hr);const cubierto=T.some(x=>x.p===p.id&&toMin(x.h)<toMin(hr)&&toMin(x.h)+x.dur>toMin(hr));
+  h+=`<div class="cell">${t?`<button type="button" class="turno ${t.st}" style="--c:${p.c};height:calc(${t.dur/30*100}% + ${(t.dur/30-1)*1}px - 6px)" data-t="${t.id}"><b>${esc(pac(t.pac)?.n||'')}</b>${esc(t.mot)}${t.dur>30?', '+t.dur+' min':''}</button>`:cubierto?'':`<button type="button" class="vac" data-p="${p.id}" data-h="${hr}" aria-label="Dar turno con ${esc(p.n)} a las ${hr}">+ turno</button>`}</div>`})});
+ $('#agenda').innerHTML=h;
+}
+$('#dsel').onclick=e=>{const b=e.target.closest('[data-d]');if(b){dia=b.dataset.d;rAgenda()}};
+$('#agenda').onclick=e=>{const v=e.target.closest('.vac'),t=e.target.closest('.turno');
+ if(v){const p=PROF[M].find(x=>x.id===v.dataset.p);modal(`<h2>Nuevo turno</h2><p>${esc(p.n)}, ${diaSemana(dia)} ${fechaCorta(dia)} a las ${v.dataset.h}</p><form id="ft"><label for="tPac">${M==='h'?'Paciente':'Mascota'}</label><select id="tPac">${S.pac[M].map(x=>`<option value="${x.id}">${esc(x.n)}${M==='v'?' ('+esc(x.dueno)+')':''}</option>`).join('')}</select><div class="row"><div><label for="tMot">Motivo</label><input id="tMot" required></div><div><label for="tDur">Duración</label><select id="tDur"><option value="30">30 min</option><option value="60">1 hora</option><option value="90">1 h 30</option></select></div></div><button class="btn">Dar turno</button> <button class="btn alt" type="button" data-close>Cancelar</button></form>`,d=>{
+  $('#ft',d).onsubmit=ev=>{ev.preventDefault();const ini=toMin(v.dataset.h),dur=+$('#tDur',d).value;
+   if(S.tur[M].some(x=>x.f===dia&&x.p===p.id&&ini<toMin(x.h)+x.dur&&toMin(x.h)<ini+dur))return toast('Se superpone con otro turno de '+p.n+'. Elegí menos tiempo u otro horario.');
+   if(ini+dur>13*60)return toast('El turno termina después del horario de atención');
+   S.tur[M].push({id:uid(),f:dia,p:p.id,h:v.dataset.h,dur,pac:$('#tPac',d).value,mot:$('#tMot',d).value.trim(),st:''});save('tur');closeModal();rAgenda();toast('Turno dado')}})}
+ if(t){const tu=S.tur[M].find(x=>x.id===t.dataset.t),pa=pac(tu.pac),pr=PROF[M].find(x=>x.id===tu.p);
+  modal(`<h2>${esc(pa.n)}</h2><p>${esc(tu.mot)} con ${esc(pr.n)}<br>${diaSemana(tu.f)} ${fechaCorta(tu.f)}, ${tu.h} (${tu.dur} min)</p>${pa.al?`<p class="alerta">Alergia: ${esc(pa.al)}</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-st="ok">Atendido</button><button class="btn alt" data-st="aus">No vino</button><button class="btn alt" data-st="del">Cancelar turno</button></div>`,d=>{
+   d.onclick=ev=>{const s=ev.target.dataset.st;if(!s)return;if(s==='del')S.tur[M]=S.tur[M].filter(x=>x!==tu);else tu.st=s;save('tur');closeModal();rAgenda();toast(s==='ok'?'Marcado como atendido':s==='aus'?'Ausencia registrada':'Turno cancelado')}})}
+};
+
+function rRec(){const m=hoyISO(1);const T=S.tur[M].filter(t=>t.f===m).sort((a,b)=>a.h.localeCompare(b.h));const env=S.rec[M];
+ $('#recs').innerHTML=T.map(t=>{const p=pac(t.pac),pr=PROF[M].find(x=>x.id===t.p);const msg=M==='h'?`Hola ${p.n.split(' ')[0]}! Te recordamos tu turno de mañana ${diaSemana(m)} ${fechaCorta(m)} a las ${t.h} con ${pr.n}. Si no podés venir, avisanos respondiendo este mensaje.`:`Hola ${p.dueno.split(' ')[0]}! Te recordamos el turno de ${p.n} mañana ${diaSemana(m)} ${fechaCorta(m)} a las ${t.h} (${t.mot}). Si no pueden venir, avisanos por acá.`;
+  return `<div class="card lst"><div><b>${t.h}, ${esc(p.n)}</b><br><span style="color:var(--soft)">${esc(t.mot)} con ${esc(pr.n)}</span></div>${env.includes(t.id)?'<span class="chk">Recordatorio enviado</span>':`<a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" data-r="${t.id}" href="${waLink(msg,'549'+p.tel.replace(/\D/g,''))}">Enviar recordatorio</a>`}</div>`}).join('')||'<p class="empty">Mañana no hay turnos.</p>';
+ if(M==='v'){const vac=S.pac.v.filter(p=>p.vac<=hoyISO(7));$('#recs').innerHTML+=`<h3>Vacunas por vencer</h3>`+(vac.map(p=>`<div class="card lst"><div><b>${esc(p.n)}</b> (${esc(p.dueno)})<br><span class="${p.vac<hoyISO()?'alerta':''}">${p.vac<hoyISO()?'Vencida el':'Vence el'} ${fechaCorta(p.vac)}</span></div><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Hola ${p.dueno.split(' ')[0]}! A ${p.n} le toca la vacuna anual. ¿Te damos un turno esta semana?`,'549'+p.tel.replace(/\D/g,''))}">Avisar al dueño</a></div>`).join('')||'<p class="empty">Ninguna vacuna por vencer.</p>')}
+}
+$('#recs').onclick=e=>{const id=e.target.dataset.r;if(id){S.rec[M].push(id);save('rec');setTimeout(rRec,300)}};
+
+let items=[];
+function rPresu(){$('#pPac').innerHTML=S.pac[M].map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
+ $('#pPre').innerHTML=PREST[M].map((p,i)=>`<option value="${i}">${p[0]} (${money(p[1])})</option>`).join('');calcP();
+ $('#pHist').innerHTML=S.pres[M].map(p=>`<div class="card"><b>${esc(p.n)}</b>: ${money(p.tot)}${p.cuo>1?` en ${p.cuo} cuotas`:''}<br><span style="color:var(--soft)">${fechaCorta(p.f)}</span></div>`).join('')||'<p class="empty">Todavía no mandaste presupuestos.</p>'}
+function calcP(){const sub=items.reduce((a,i)=>a+PREST[M][i][1],0),tot=sub*(1-(+$('#pDesc').value||0)/100),c=+$('#pCuo').value;
+ $('#pTab').innerHTML=items.length?items.map((i,k)=>`<tr><td>${PREST[M][i][0]}</td><td class="n">${money(PREST[M][i][1])}</td><td class="n"><button class="btn alt sm" data-x="${k}" aria-label="Quitar">Quitar</button></td></tr>`).join(''):'<tr><td class="empty">Agregá prestaciones</td></tr>';
+ $('#pTot').textContent=items.length?`Total ${money(tot)}${c>1?`, ${c} cuotas de ${money(tot/c)}`:''}`:'';return tot}
+$('#pAdd').onclick=()=>{items.push(+$('#pPre').value);calcP()};
+$('#pTab').onclick=e=>{const k=e.target.dataset.x;if(k!=null){items.splice(+k,1);calcP()}};
+['pCuo','pDesc'].forEach(i=>$('#'+i).oninput=calcP);
+$('#pSend').onclick=()=>{if(!items.length)return toast('Agregá al menos una prestación');const p=pac($('#pPac').value),tot=calcP(),c=+$('#pCuo').value;
+ const txt=`Hola! Te paso el presupuesto${M==='v'?' para '+p.n:''}:\n${items.map(i=>`- ${PREST[M][i][0]}: ${money(PREST[M][i][1])}`).join('\n')}\nTotal: ${money(tot)}${c>1?` (${c} cuotas de ${money(tot/c)})`:''}\nVálido por 15 días.`;
+ window.open(waLink(txt,'549'+p.tel.replace(/\D/g,'')),'_blank');S.pres[M].unshift({n:p.n,tot,cuo:c,f:hoyISO()});save('pres');items=[];rPresu();toast('Presupuesto enviado')};
+
+let fichaSel=null;
+function rFichas(){const q=($('#fBus').value||'').toLowerCase();
+ $('#fTit').textContent=M==='h'?'Fichas de pacientes':'Fichas de mascotas';
+ $('#fLead').textContent=M==='h'?'Datos, obra social, alergias e historia de cada consulta.':'Datos de la mascota y del dueño, vacunas e historia clínica.';
+ $('#plist').innerHTML=S.pac[M].filter(p=>p.n.toLowerCase().includes(q)||(p.dueno||'').toLowerCase().includes(q)).map(p=>`<button type="button" data-f="${p.id}" aria-pressed="${p.id===fichaSel}"><b>${esc(p.n)}</b>${M==='v'?` <span style="color:var(--soft)">${esc(p.esp)}, de ${esc(p.dueno)}</span>`:` <span style="color:var(--soft)">${esc(p.os)}</span>`}</button>`).join('');
+ const p=fichaSel&&pac(fichaSel);
+ $('#ficha').innerHTML=p?`<div class="ficha"><h3 style="margin:0">${esc(p.n)}</h3><dl>${M==='h'?`<dt>Nacimiento</dt><dd>${esc(p.nac)}</dd><dt>Obra social</dt><dd>${esc(p.os)}</dd><dt>Alergias</dt><dd class="${p.al?'alerta':''}">${esc(p.al||'Ninguna')}</dd>`:`<dt>Especie</dt><dd>${esc(p.esp)}, ${esc(p.raza)}</dd><dt>Nació</dt><dd>${esc(p.nac)}</dd><dt>Dueño</dt><dd>${esc(p.dueno)}</dd><dt>Próxima vacuna</dt><dd class="${p.vac<hoyISO()?'alerta':''}">${fechaCorta(p.vac)}${p.vac<hoyISO()?' (vencida)':''}</dd>`}<dt>Celular</dt><dd>${esc(p.tel)}</dd></dl>
+ <h3>Historia</h3>${p.notas.map(n=>`<div class="nota"><b>${fechaCorta(n[0])}</b> ${esc(n[1])}</div>`).join('')||'<p class="empty">Sin consultas registradas.</p>'}<form id="fNota"><label for="nota">Agregar evolución</label><textarea id="nota" rows="2" required></textarea><button class="btn">Guardar en la ficha</button></form></div>`:'<p class="empty">Elegí una ficha de la lista.</p>';
+}
+$('#fBus').oninput=rFichas;
+$('#plist').onclick=e=>{const b=e.target.closest('[data-f]');if(b){fichaSel=b.dataset.f;rFichas()}};
+$('#ficha').addEventListener('submit',e=>{e.preventDefault();pac(fichaSel).notas.unshift([hoyISO(),$('#nota').value.trim()]);save('pac');rFichas();toast('Guardado en la ficha')});
+$('#fNew').onclick=()=>modal(`<h2>Nueva ficha</h2><form id="fn"><label for="nN">${M==='h'?'Nombre y apellido':'Nombre de la mascota'}</label><input id="nN" required>${M==='v'?'<div class="row"><div><label for="nE">Especie</label><select id="nE"><option>Perro</option><option>Gato</option><option>Otro</option></select></div><div><label for="nD">Dueño</label><input id="nD" required></div></div>':'<div class="row"><div><label for="nO">Obra social</label><input id="nO" value="Particular"></div><div><label for="nA">Alergias</label><input id="nA"></div></div>'}<label for="nT">Celular</label><input id="nT" type="tel" required><button class="btn">Crear ficha</button></form>`,d=>{
+ $('#fn',d).onsubmit=ev=>{ev.preventDefault();const id=uid();S.pac[M].push(M==='h'?{id,n:$('#nN',d).value,tel:$('#nT',d).value,nac:'',os:$('#nO',d).value,al:$('#nA',d).value,notas:[]}:{id,n:$('#nN',d).value,tel:$('#nT',d).value,esp:$('#nE',d).value,raza:'',dueno:$('#nD',d).value,nac:'',vac:hoyISO(30),notas:[]});save('pac');fichaSel=id;closeModal();rFichas();toast('Ficha creada')}});
+
+setupNombre('Consultorios del Parque');modo();
+const go=setupTabs(id=>({agenda:rAgenda,record:rRec,presu:rPresu,fichas:rFichas})[id]());
+</script>
+</body>
+</html>

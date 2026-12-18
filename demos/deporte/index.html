@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo deporte: socios, cuotas, ingreso con QR y clases con cupo</title>
+<meta name="description" content="Beta de app para gimnasios, estudios de yoga y clubes: socios y cuotas con Mercado Pago, control de ingreso con QR, clases con cupo y resumen para el dueño.">
+<!--RUBRO:deporte-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#fff;--ink:#0d1b3d;--soft:#5a6580;--line:#dfe4ee;--accent:#0047ff;--or:#ff5a1f;--ok:#00a86b;--fc-radius:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Barlow',system-ui,sans-serif}
+h1,h2,h3{font-family:'Anton',Impact,sans-serif;font-weight:400;line-height:1;margin:0;letter-spacing:.01em}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header.top{background:var(--accent);color:#fff;overflow:hidden;position:relative}
+header.top .in{max-width:1000px;margin:0 auto;padding:22px 16px 18px;position:relative;z-index:1}
+header.top h1{font-size:clamp(44px,13vw,92px);text-transform:uppercase}
+header.top p{margin:4px 0 0;font-weight:500}
+header.top button{margin-top:10px;background:none;border:2px solid #fff;color:#fff;padding:3px 10px;font-weight:700;font-size:13px}
+header.top::after{content:"";position:absolute;right:-40px;top:0;bottom:0;width:min(46%,420px);background:repeating-linear-gradient(-60deg,var(--or) 0 22px,transparent 22px 44px);opacity:.9}
+nav{position:sticky;top:0;z-index:5;background:var(--ink)}
+nav .in{max-width:1000px;margin:0 auto;display:flex;overflow-x:auto}
+nav button{background:none;border:0;color:#aeb8d0;padding:14px 16px;font-family:'Anton',sans-serif;font-size:19px;letter-spacing:.03em;white-space:nowrap;text-transform:uppercase}
+nav button[aria-current=page]{color:#fff;background:var(--or)}
+section[data-view]{padding:24px 0}
+h2{font-size:46px;text-transform:uppercase}
+h3{font-size:26px;margin:24px 0 10px;text-transform:uppercase}
+.lead{color:var(--soft);margin:6px 0 18px;max-width:60ch}
+.puerta{display:grid;gap:16px}
+@media(min-width:820px){.puerta{grid-template-columns:1fr 1.2fr}.pantalla{order:2}}
+.pantalla{min-height:200px}
+@media(max-width:819px){header.top::after{width:22%}}
+.pantalla{min-height:260px;display:grid;place-items:center;text-align:center;padding:24px;background:var(--line);color:var(--ink)}
+.pantalla .big{font-family:'Anton',sans-serif;font-size:clamp(48px,14vw,88px);line-height:.95;text-transform:uppercase}
+.pantalla.si{background:var(--ok);color:#fff}
+.pantalla.no{background:var(--or);color:#fff}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.qrs button{background:#fff;border:2px solid var(--line);padding:6px;font-size:13px;font-weight:700}
+.qrs button svg{width:100%;height:auto}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:2px solid var(--line);background:#fff;border-radius:0}
+input:focus,select:focus{border-color:var(--accent)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.btn{background:var(--accent);color:#fff;border:0;padding:11px 18px;font-weight:700;margin-top:12px;text-transform:uppercase;letter-spacing:.03em}
+.btn.or{background:var(--or)}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn.sm{padding:5px 10px;margin:0;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);padding:6px;border-bottom:3px solid var(--ink);text-transform:uppercase;letter-spacing:.04em}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.est{font-weight:700;font-size:13px;padding:2px 8px;color:#fff;background:var(--ok);white-space:nowrap}
+.est.v{background:var(--or)}
+.tablew{overflow-x:auto}
+.filt{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.filt button{border:2px solid var(--ink);background:#fff;padding:5px 12px;font-weight:700}
+.filt button[aria-pressed=true]{background:var(--ink);color:#fff}
+.clases{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.clase{border:2px solid var(--ink);padding:14px}
+.clase .hd{display:flex;justify-content:space-between;align-items:baseline}
+.clase .hd b{font-family:'Anton',sans-serif;font-size:26px;font-weight:400;text-transform:uppercase}
+.cupo{height:12px;background:var(--line);margin:10px 0 4px}
+.cupo i{display:block;height:100%;background:var(--accent)}
+.cupo.full i{background:var(--or)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpis div{border-left:6px solid var(--accent);padding:6px 12px;background:#f4f6fb}
+.kpis div.o{border-color:var(--or)}
+.kpis b{display:block;font-family:'Anton',sans-serif;font-size:44px;font-weight:400;line-height:1.05}
+.chart{display:flex;gap:8px;align-items:end;height:170px;border-bottom:3px solid var(--ink);max-width:620px;margin-top:12px}
+.chart div{flex:1;background:var(--accent);position:relative;min-height:2px}
+.chart div span{position:absolute;top:-22px;left:0;right:0;text-align:center;font-weight:700;font-size:14px}
+.chart div em{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-style:normal;font-size:13px;color:var(--soft)}
+.empty{color:var(--soft)}
+.footbar{--foot-border:6px solid var(--ink)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1 data-nombre>Club Fuerza</h1>
+  <p>Musculación, funcional y yoga</p>
+  <button type="button" data-renombrar>Cambiar nombre</button>
+</div></header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="ingreso">Ingreso</button><button data-tab="socios">Socios y cuotas</button><button data-tab="clases">Clases</button><button data-tab="resumen">Resumen</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="ingreso">
+    <h2>Control de ingreso</h2>
+    <p class="lead">En la puerta hay una tablet. El socio muestra el QR de su app o escribe su DNI, y la pantalla le dice si puede pasar.</p>
+    <div class="puerta">
+      <div class="pantalla" id="pant" aria-live="assertive"><div><div class="big">Hola</div><p>Esperando socio</p></div></div>
+      <div>
+        <form id="fDni" style="display:flex;gap:0"><label class="sr" for="dni">DNI</label><input id="dni" inputmode="numeric" placeholder="Escribí el DNI"><button class="btn" style="margin:0">Entrar</button></form>
+        <p style="margin:14px 0 0;font-weight:700">O tocá el QR de un socio para simular el escaneo:</p>
+        <div class="qrs" id="qrs"></div>
+      </div>
+    </div>
+  </section>
+  <section data-view="socios">
+    <h2>Socios y cuotas</h2>
+    <p class="lead">Cada socio tiene su plan y su vencimiento. Al que debe, se le manda el link de pago de Mercado Pago por WhatsApp.</p>
+    <div class="filt" id="filt"><button data-f="todos">Todos</button><button data-f="dia">Al día</button><button data-f="venc">Con deuda</button></div>
+    <div class="tablew"><table id="tSoc"></table></div>
+    <h3>Nuevo socio</h3>
+    <form id="fSoc" class="row" style="align-items:end"><div><label for="sN">Nombre</label><input id="sN" required></div><div><label for="sD">DNI</label><input id="sD" inputmode="numeric" required></div><div><label for="sT">Celular</label><input id="sT" type="tel" required></div><div><label for="sP">Plan</label><select id="sP"></select></div><div><button class="btn" style="width:100%">Dar de alta</button></div></form>
+  </section>
+  <section data-view="clases">
+    <h2>Clases con cupo</h2>
+    <p class="lead">Los socios se anotan desde el celular. Cuando se llena, la clase se cierra sola.</p>
+    <div class="clases" id="clases"></div>
+  </section>
+  <section data-view="resumen">
+    <h2>Resumen del mes</h2>
+    <p class="lead">Lo que el dueño necesita ver de un vistazo.</p>
+    <div class="kpis" id="kpis"></div>
+    <h3>Ingresos de los últimos 7 días</h3>
+    <div class="chart" id="chart" style="margin-bottom:40px"></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20deporte%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-deporte';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const PLANES=[{id:'libre',n:'Pase libre',p:38000},{id:'3x',n:'3 veces por semana',p:29000},{id:'yoga',n:'Yoga',p:24000}];
+const D={
+ soc:[{id:'S1',n:'Camila Herrera',dni:'38123456',tel:'2944 511000',plan:'libre',vence:hoyISO(12)},{id:'S2',n:'Diego Navarro',dni:'35987654',tel:'2944 522111',plan:'3x',vence:hoyISO(-4)},{id:'S3',n:'Lorena Paz',dni:'40111222',tel:'2944 533222',plan:'yoga',vence:hoyISO(20)},{id:'S4',n:'Martín Acosta',dni:'33444555',tel:'2944 544333',plan:'libre',vence:hoyISO(2)},{id:'S5',n:'Sabrina Rey',dni:'41222333',tel:'2944 555444',plan:'3x',vence:hoyISO(-15)},{id:'S6',n:'Pablo Ledesma',dni:'37666777',tel:'2944 566555',plan:'libre',vence:hoyISO(25)}],
+ clases:[{id:'C1',n:'Funcional',d:'Lun y mié 19:00',prof:'Profe Gaby',cupo:16,ins:['S1','S4','S6','S2','S5','S3','S1','S4','S6','S2','S5','S3','S1','S4']},{id:'C2',n:'Yoga',d:'Mar y jue 8:30',prof:'Profe Inés',cupo:12,ins:['S3','S1','S6']},{id:'C3',n:'Spinning',d:'Vie 18:00',prof:'Profe Leo',cupo:10,ins:['S1','S2','S3','S4','S5','S6','S1','S2','S3','S4']},{id:'C4',n:'Pilates mat',d:'Sáb 10:00',prof:'Profe Inés',cupo:14,ins:['S3','S6']}],
+ asis:Object.fromEntries(Array.from({length:7},(_,i)=>[hoyISO(i-6),[42,51,38,47,55,29,18][i]])),
+ pagos:[[hoyISO(-2),'S1',38000],[hoyISO(-5),'S3',24000],[hoyISO(-9),'S6',38000]]
+};
+let S={};['soc','clases','asis','pagos'].forEach(k=>S[k]=store.get(k,D[k]));
+const save=k=>store.set(k,S[k]);
+const plan=id=>PLANES.find(p=>p.id===id),soc=id=>S.soc.find(s=>s.id===id);
+const alDia=s=>s.vence>=hoyISO();
+
+function rIngreso(){$('#qrs').innerHTML=S.soc.map(s=>`<button type="button" data-q="${s.id}" aria-label="QR de ${esc(s.n)}">${qrSVG(s.dni,80)}${esc(s.n.split(' ')[0])}</button>`).join('')}
+function entrar(s){const p=$('#pant');
+ if(!s){p.className='pantalla no';p.innerHTML='<div><div class="big">No encontrado</div><p>Revisá el DNI o pasá por recepción.</p></div>';return}
+ if(alDia(s)){S.asis[hoyISO()]=(S.asis[hoyISO()]||0)+1;save('asis');const dias=Math.round((new Date(s.vence)-new Date(hoyISO()))/864e5);
+  p.className='pantalla si';p.innerHTML=`<div><div class="big">Adelante, ${esc(s.n.split(' ')[0])}</div><p>${plan(s.plan).n}. ${dias<=3?`<b>Tu cuota vence en ${dias} días.</b>`:`Cuota al día hasta el ${fechaCorta(s.vence)}.`}</p></div>`}
+ else{p.className='pantalla no';p.innerHTML=`<div><div class="big">Cuota vencida</div><p>${esc(s.n)}, venció el ${fechaCorta(s.vence)}. Pasá por recepción o pagá con Mercado Pago desde el link que te mandamos.</p></div>`}
+ p.scrollIntoView({block:'nearest',behavior:'smooth'});clearTimeout(p._t);p._t=setTimeout(()=>{p.className='pantalla';p.innerHTML='<div><div class="big">Hola</div><p>Esperando socio</p></div>'},6000);
+}
+$('#qrs').onclick=e=>{const b=e.target.closest('[data-q]');if(b)entrar(soc(b.dataset.q))};
+$('#fDni').onsubmit=e=>{e.preventDefault();entrar(S.soc.find(s=>s.dni===$('#dni').value.replace(/\D/g,'')));$('#dni').value=''};
+
+let F='todos';
+function rSocios(){$$('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===F));
+ const l=S.soc.filter(s=>F==='todos'||(F==='dia'?alDia(s):!alDia(s)));
+ $('#tSoc').innerHTML=`<tr><th>Socio</th><th>Plan</th><th>Vence</th><th></th></tr>`+l.map(s=>`<tr><td><b>${esc(s.n)}</b><br><span style="color:var(--soft);font-size:14px">DNI ${esc(s.dni)}</span></td><td>${plan(s.plan).n}<br>${money(plan(s.plan).p)}</td><td><span class="est ${alDia(s)?'':'v'}">${alDia(s)?'Al día':'Debe'}</span><br>${fechaCorta(s.vence)}</td><td style="white-space:nowrap">${alDia(s)?'':`<a class="btn or sm" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="${waLink(`Hola ${s.n.split(' ')[0]}! Tu cuota de ${plan(s.plan).n} venció el ${fechaCorta(s.vence)}. Podés pagarla acá: https://mpago.la/ejemplo (${money(plan(s.plan).p)}). Gracias!`,'549'+s.tel.replace(/\D/g,''))}">Avisar</a> `}<button class="btn sm" data-pay="${s.id}">Cobrar</button></td></tr>`).join('');
+ $('#sP').innerHTML=PLANES.map(p=>`<option value="${p.id}">${p.n} (${money(p.p)})</option>`).join('');
+}
+$('#filt').onclick=e=>{const f=e.target.dataset.f;if(f){F=f;rSocios()}};
+$('#tSoc').onclick=e=>{const id=e.target.dataset.pay;if(!id)return;const s=soc(id),p=plan(s.plan);
+ modal(`<h2 style="font-size:34px">Cobrar cuota</h2><p>${esc(s.n)}, ${p.n}: <b>${money(p.p)}</b></p><div style="display:flex;gap:14px;align-items:center">${qrSVG('mp'+s.id,110)}<p style="margin:0">El socio escanea con Mercado Pago o lo pagás en efectivo. En la versión real la cuota se acredita sola.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-m="Mercado Pago">Pagó con Mercado Pago</button><button class="btn alt" data-m="Efectivo">Pagó en efectivo</button></div>`,d=>{
+  d.onclick=ev=>{const m=ev.target.dataset.m;if(!m)return;const base=s.vence>hoyISO()?new Date(s.vence+'T12:00'):new Date();base.setMonth(base.getMonth()+1);s.vence=isoLocal(base);S.pagos.push([hoyISO(),s.id,p.p]);save('soc');save('pagos');closeModal();rSocios();toast(`Cuota cobrada. Vence el ${fechaCorta(s.vence)}.`)}})};
+$('#fSoc').onsubmit=e=>{e.preventDefault();const dni=$('#sD').value.replace(/\D/g,'');if(S.soc.some(s=>s.dni===dni))return toast('Ya hay un socio con ese DNI');
+ S.soc.push({id:uid(),n:$('#sN').value.trim(),dni,tel:$('#sT').value.trim(),plan:$('#sP').value,vence:hoyISO(-1)});save('soc');e.target.reset();F='todos';rSocios();toast('Socio creado. Cobrale la primera cuota para habilitarlo.')};
+
+function rClases(){$('#clases').innerHTML=S.clases.map(c=>{const n=c.ins.length,full=n>=c.cupo;return `<div class="clase"><div class="hd"><b>${esc(c.n)}</b><span>${n}/${c.cupo}</span></div><div>${esc(c.d)}. ${esc(c.prof)}</div><div class="cupo ${full?'full':''}"><i style="width:${n/c.cupo*100}%"></i></div><div style="font-size:14px;color:var(--soft)">${full?'Clase completa':`Quedan ${c.cupo-n} lugares`}</div><div style="display:flex;gap:6px;margin-top:10px"><button class="btn sm" data-ins="${c.id}" ${full?'disabled style="opacity:.4"':''}>Anotar socio</button><button class="btn alt sm" data-lis="${c.id}">Ver lista</button></div></div>`}).join('')}
+$('#clases').onclick=e=>{const i=e.target.dataset.ins,l=e.target.dataset.lis;
+ if(i){const c=S.clases.find(x=>x.id===i);modal(`<h2 style="font-size:32px">Anotar en ${esc(c.n)}</h2><label for="iS">Socio</label><select id="iS">${S.soc.map(s=>`<option value="${s.id}">${esc(s.n)}${alDia(s)?'':' (debe la cuota)'}</option>`).join('')}</select><button class="btn" id="iOk">Anotar</button>`,d=>{$('#iOk',d).onclick=()=>{const s=soc($('#iS',d).value);if(!alDia(s))return toast(`${s.n} tiene la cuota vencida`);if(c.ins.length>=c.cupo)return toast('La clase está completa');c.ins.push(s.id);save('clases');closeModal();rClases();toast('Anotado en '+c.n)}})}
+ if(l){const c=S.clases.find(x=>x.id===l);modal(`<h2 style="font-size:32px">${esc(c.n)}</h2><p>${esc(c.d)}</p><ol>${c.ins.map(id=>`<li>${esc(soc(id)?.n||'Socio')}</li>`).join('')}</ol><button class="btn alt" data-close>Cerrar</button>`)}};
+
+function rResumen(){const act=S.soc.filter(alDia).length,deu=S.soc.length-act,mes=hoyISO().slice(0,7),ing=S.pagos.filter(p=>p[0].startsWith(mes)).reduce((a,p)=>a+p[2],0);
+ const deuda=S.soc.filter(s=>!alDia(s)).reduce((a,s)=>a+plan(s.plan).p,0);
+ $('#kpis').innerHTML=`<div>Socios al día<b>${act}</b></div><div class="o">Con deuda<b>${deu}</b></div><div>Cobrado este mes<b>${money(ing)}</b></div><div class="o">Por cobrar<b>${money(deuda)}</b></div>`;
+ const dias=Array.from({length:7},(_,i)=>hoyISO(i-6)),max=Math.max(...dias.map(d=>S.asis[d]||0),1);
+ $('#chart').innerHTML=dias.map(d=>`<div style="height:${(S.asis[d]||0)/max*100}%"><span>${S.asis[d]||0}</span><em>${diaSemana(d)}</em></div>`).join('');
+}
+
+setupNombre('Club Fuerza');
+setupTabs(id=>({ingreso:rIngreso,socios:rSocios,clases:rClases,resumen:rResumen})[id]());
+</script>
+</body>
+</html>
