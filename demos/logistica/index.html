@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo logística: viajes con entrega confirmada, choferes y transporte escolar</title>
+<meta name="description" content="Beta de app para fletes, mensajería, remises y transporte escolar: viajes con estado y entrega confirmada con foto, liquidación a choferes y cuotas con aviso a los padres.">
+<!--RUBRO:logística-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#f5f5f2;--ink:#1e2124;--soft:#5e646b;--line:#d6d8d4;--asph:#2a2d31;--accent:#00704a;--yel:#ffc20e;--red:#c62828;--paper:#fff;--fc-radius:4px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Saira',system-ui,sans-serif}
+h1,h2,h3{font-family:'Saira Condensed',sans-serif;font-weight:800;line-height:1;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header.top{background:var(--asph);color:#fff;position:relative;padding-bottom:22px}
+header.top .in{max-width:1000px;margin:0 auto;padding:24px 16px 12px;display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+header.top h1{font-size:clamp(40px,11vw,72px);text-transform:uppercase;letter-spacing:.01em}
+header.top p{margin:2px 0 0;color:#c9ccd0}
+header.top button{background:none;border:1.5px solid #fff;color:#fff;padding:3px 10px;font-size:13px;border-radius:4px}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:5px;background:repeating-linear-gradient(90deg,var(--yel) 0 46px,transparent 46px 80px)}
+nav{position:sticky;top:0;z-index:5;background:var(--asph);border-top:1px solid #3d4146}
+nav .in{max-width:1000px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 16px}
+nav button{background:#3a3e43;color:#fff;border:0;border-radius:4px;padding:8px 14px;font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:18px;white-space:nowrap}
+nav button[aria-current=page]{background:var(--accent);box-shadow:inset 0 0 0 2px #fff}
+section[data-view]{padding:22px 0}
+h2{font-size:40px;text-transform:uppercase}
+h3{font-size:24px;margin:22px 0 8px;text-transform:uppercase}
+.lead{color:var(--soft);margin:6px 0 16px;max-width:62ch}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filt button{border:2px solid var(--ink);background:var(--paper);padding:4px 12px;border-radius:99px;font-weight:500}
+.filt button[aria-pressed=true]{background:var(--ink);color:#fff}
+.viaje{background:var(--paper);border-radius:4px;padding:14px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:10px;border-left:8px solid var(--line)}
+.viaje.e1{border-left-color:var(--yel)}
+.viaje.e2{border-left-color:var(--accent)}
+.ruta{display:grid;grid-template-columns:14px 1fr;gap:0 8px;margin:6px 0}
+.ruta i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);margin-top:6px}
+.ruta i.d{background:var(--ink)}
+.ruta .l{border-left:2px dashed var(--soft);margin-left:4px;height:12px}
+.est{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:15px;padding:2px 8px;border-radius:3px;background:var(--line);text-transform:uppercase;white-space:nowrap}
+.est.e1{background:var(--yel)}
+.est.e2{background:var(--accent);color:#fff}
+.foto{width:84px;height:84px;object-fit:cover;border-radius:4px;border:2px solid var(--accent)}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:10px 16px;font-weight:700;margin-top:10px}
+.btn.g{background:var(--accent)}
+.btn.y{background:var(--yel);color:var(--ink)}
+.btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
+.btn.sm{padding:5px 10px;margin:0;font-size:14px}
+label{display:block;font-weight:500;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;border:2px solid var(--line);background:var(--paper);border-radius:4px}
+input:focus,select:focus{border-color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.chof{background:var(--paper);border-radius:4px;padding:16px;margin-bottom:12px}
+.chof .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chof .pay{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:40px;line-height:1}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft)}
+.chico{background:var(--paper);border-radius:4px;padding:12px 14px;margin-bottom:8px}
+.chico .hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chico .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.debe{color:var(--red);font-weight:700}
+.empty{color:var(--soft)}
+.footbar{--foot-border:5px solid var(--yel)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1 data-nombre>Fletes Ruta 40</h1><p>Fletes, mensajería y transporte escolar</p></div>
+  <button type="button" data-renombrar>Cambiar nombre</button>
+</div></header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="viajes">Viajes</button><button data-tab="nuevo">Nuevo viaje</button><button data-tab="chof">Liquidación choferes</button><button data-tab="esc">Transporte escolar</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="viajes">
+    <h2>Viajes de hoy</h2>
+    <p class="lead">El chofer cambia el estado desde su celular. Para cerrar la entrega tiene que sacar una foto, y al cliente le llega el aviso.</p>
+    <div class="filt" id="filt"><button data-f="-1">Todos</button><button data-f="0">Pendientes</button><button data-f="1">En camino</button><button data-f="2">Entregados</button></div>
+    <div id="lv"></div>
+  </section>
+  <section data-view="nuevo">
+    <h2>Nuevo viaje</h2>
+    <p class="lead">Cargá el pedido y asignale un chofer. El precio se calcula por kilómetro con un mínimo.</p>
+    <form id="fV" style="max-width:620px">
+      <div class="row"><div><label for="vO">Retira en</label><input id="vO" required placeholder="Dirección de origen"></div><div><label for="vD">Entrega en</label><input id="vD" required placeholder="Dirección de destino"></div></div>
+      <div class="row"><div><label for="vC">Cliente</label><input id="vC" required></div><div><label for="vT">Celular del cliente</label><input id="vT" type="tel" required></div></div>
+      <div class="row"><div><label for="vQ">Qué se lleva</label><input id="vQ" required placeholder="Ej: heladera y 6 cajas"></div><div><label for="vK">Kilómetros</label><input id="vK" type="number" min="1" value="8"></div></div>
+      <div class="row"><div><label for="vCh">Chofer</label><select id="vCh"></select></div><div><label for="vTipo">Tipo</label><select id="vTipo"><option value="flete">Flete</option><option value="mensajeria">Mensajería</option><option value="remis">Remís</option></select></div></div>
+      <p id="vPre" style="font-weight:700;font-size:20px;margin:14px 0 0" aria-live="polite"></p>
+      <button class="btn g">Crear viaje</button>
+    </form>
+  </section>
+  <section data-view="chof">
+    <h2>Liquidación a choferes</h2>
+    <p class="lead">Cada chofer se lleva su porcentaje de los viajes entregados. Al liquidar, queda registrado y arranca de cero.</p>
+    <div id="lch"></div>
+  </section>
+  <section data-view="esc">
+    <h2>Transporte escolar</h2>
+    <p class="lead">Recorrido de la mañana con aviso a los padres en cada paso, y las cuotas del mes con recordatorio.</p>
+    <div id="lesc"></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20log%C3%ADstica%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-logistica';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const CHOF=[{id:'ch1',n:'Rubén Aguirre',veh:'Camioneta Ford Ranger',pc:30},{id:'ch2',n:'Sergio Vidal',veh:'Utilitario Renault Kangoo',pc:30},{id:'ch3',n:'Daniela Correa',veh:'Moto (mensajería)',pc:40}];
+const TAR={flete:{base:18000,km:1400},mensajeria:{base:4500,km:450},remis:{base:3500,km:900}};
+const D={
+ vj:[{id:'V1',tipo:'flete',o:'Corralón Las Lomas, Av. Koessler 1500',d:'Barrio El Arenal, lote 32',cli:'Gustavo Pinto',tel:'2944 540101',q:'40 bolsas de cemento',ch:'ch1',pr:34800,e:2,foto:'',h:'09:10',liq:0},
+  {id:'V2',tipo:'mensajeria',o:'Farmacia Central',d:'Calle Belgrano 860',cli:'Elsa Ramos',tel:'2944 540202',q:'Medicamentos',ch:'ch3',pr:6300,e:1,foto:'',h:'10:20',liq:0},
+  {id:'V3',tipo:'flete',o:'Mueblería Austral',d:'Cabañas del Bosque, ruta 48 km 3',cli:'Mueblería Austral',tel:'2944 540303',q:'Juego de living',ch:'ch2',pr:41200,e:0,foto:'',h:'11:00',liq:0},
+  {id:'V4',tipo:'remis',o:'Terminal de ómnibus',d:'Aeropuerto Chapelco',cli:'Ana Lucero',tel:'2944 540404',q:'2 pasajeros',ch:'ch2',pr:21500,e:2,foto:'',h:'07:30',liq:0}],
+ chicos:[{id:'k1',n:'Benjamín Torres',esc:'Escuela 89',padre:'Florencia Torres',tel:'2944 550101',dir:'Barrio Covisal',paso:0,cuota:1},{id:'k2',n:'Olivia Méndez',esc:'Escuela 89',padre:'Hernán Méndez',tel:'2944 550202',dir:'Villa Paur',paso:0,cuota:0},{id:'k3',n:'Thiago Sáez',esc:'Colegio San Jorge',padre:'Romina Sáez',tel:'2944 550303',dir:'Chacra 30',paso:0,cuota:1},{id:'k4',n:'Catalina Ruiz',esc:'Colegio San Jorge',padre:'Pablo Ruiz',tel:'2944 550404',dir:'Barrio Intercultural',paso:0,cuota:0}],
+ liqs:[]
+};
+let S={};['vj','chicos','liqs'].forEach(k=>S[k]=store.get(k,D[k]));
+const save=k=>store.set(k,S[k]);
+const ch=id=>CHOF.find(c=>c.id===id);
+const EST=['Pendiente','En camino','Entregado'];
+const fotos={};let F=-1;
+
+function rViajes(){$$('#filt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===F));
+ const l=S.vj.filter(v=>F<0||v.e===F).sort((a,b)=>a.e-b.e||a.h.localeCompare(b.h));
+ $('#lv').innerHTML=l.map(v=>`<article class="viaje e${v.e}"><div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="est e${v.e}">${EST[v.e]}</span><b>${esc(v.q)}</b></div>
+ <div class="ruta"><i></i><span>${esc(v.o)}</span><span class="l"></span><span></span><i class="d"></i><span>${esc(v.d)}</span></div>
+ <span style="color:var(--soft);font-size:14px">${v.h}. ${esc(v.cli)}. ${esc(ch(v.ch).n)}. ${money(v.pr)}</span></div>
+ <div style="display:grid;gap:6px;justify-items:end;align-content:start">${v.e===2?(fotos[v.id]||v.foto?`<img class="foto" src="${fotos[v.id]||v.foto}" alt="Foto de la entrega">`:'<span style="font-size:13px;color:var(--accent);font-weight:700">Entrega confirmada</span>'):v.e===1?`<label class="btn g sm" style="cursor:pointer;color:#fff">Entregar con foto<input type="file" accept="image/*" capture="environment" class="sr" data-foto="${v.id}"></label>`:`<button class="btn y sm" data-sale="${v.id}">Salir</button>`}</div></article>`).join('')||'<p class="empty">No hay viajes con ese estado.</p>'}
+$('#filt').onclick=e=>{if(e.target.dataset.f!=null){F=+e.target.dataset.f;rViajes()}};
+$('#lv').addEventListener('click',e=>{const id=e.target.dataset.sale;if(!id)return;const v=S.vj.find(x=>x.id===id);v.e=1;save('vj');rViajes();
+ window.open(waLink(`Hola ${v.cli.split(' ')[0]}! ${ch(v.ch).n} ya salió con tu pedido (${v.q}). Te avisamos cuando se entregue.`,'549'+v.tel.replace(/\D/g,'')),'_blank');toast('Viaje en camino. Se avisó al cliente.')});
+$('#lv').addEventListener('change',e=>{const id=e.target.dataset.foto;if(!id||!e.target.files[0])return;const v=S.vj.find(x=>x.id===id),f=e.target.files[0];
+ const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,240/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);v.foto=c.toDataURL('image/jpeg',.7);v.e=2;v.he=hora();save('vj');rViajes();toast('Entrega confirmada con foto')};img.src=url});
+
+function rNuevo(){$('#vCh').innerHTML=CHOF.map(c=>`<option value="${c.id}">${c.n}, ${c.veh}</option>`).join('');pre()}
+function pre(){const t=TAR[$('#vTipo').value],k=+$('#vK').value||0,p=Math.max(t.base,Math.round(t.base*.4+k*t.km));$('#vPre').textContent='Precio: '+money(p);return p}
+['vTipo','vK'].forEach(i=>$('#'+i).addEventListener('input',pre));
+$('#fV').onsubmit=e=>{e.preventDefault();S.vj.push({id:uid(),tipo:$('#vTipo').value,o:$('#vO').value.trim(),d:$('#vD').value.trim(),cli:$('#vC').value.trim(),tel:$('#vT').value.trim(),q:$('#vQ').value.trim(),ch:$('#vCh').value,pr:pre(),e:0,foto:'',h:hora(),liq:0});save('vj');e.target.reset();rNuevo();toast('Viaje creado. Lo ves en Viajes.')};
+
+function rChof(){$('#lch').innerHTML=CHOF.map(c=>{const l=S.vj.filter(v=>v.ch===c.id&&v.e===2&&!v.liq),tot=l.reduce((a,v)=>a+v.pr,0),pag=tot*c.pc/100;
+ return `<div class="chof"><div class="hd"><div><h3 style="margin:0">${c.n}</h3><span style="color:var(--soft)">${c.veh}. Se lleva el ${c.pc} %</span></div><div style="text-align:right"><span style="color:var(--soft);font-size:14px">A pagar</span><div class="pay">${money(pag)}</div></div></div>
+ ${l.length?`<table style="margin-top:10px"><tr><th>Viaje</th><th>Cobrado</th><th>Le toca</th></tr>${l.map(v=>`<tr><td>${esc(v.q)}<br><span style="font-size:13px;color:var(--soft)">${esc(v.cli)}</span></td><td>${money(v.pr)}</td><td>${money(v.pr*c.pc/100)}</td></tr>`).join('')}</table><button class="btn g" data-liq="${c.id}">Liquidar ${money(pag)}</button>`:'<p class="empty" style="margin:8px 0 0">Sin viajes entregados para liquidar.</p>'}</div>`}).join('')+(S.liqs.length?'<h3>Liquidaciones anteriores</h3>'+S.liqs.map(l=>`<p style="margin:4px 0">${fechaCorta(l.f)}: ${esc(l.n)}, ${money(l.m)}</p>`).join(''):'')}
+$('#lch').onclick=e=>{const id=e.target.dataset.liq;if(!id)return;const c=ch(id),l=S.vj.filter(v=>v.ch===id&&v.e===2&&!v.liq);const m=l.reduce((a,v)=>a+v.pr,0)*c.pc/100;l.forEach(v=>v.liq=1);S.liqs.unshift({f:hoyISO(),n:c.n,m});save('vj');save('liqs');rChof();toast(`Liquidado ${money(m)} a ${c.n}`)};
+
+const PASOS=[['Avisar que llega','ya está llegando a buscarlo/a. ¡Que esté listo/a!'],['Subió','ya subió a la combi.'],['Llegó a la escuela','llegó bien a la escuela.']];
+function rEsc(){const ld=S.chicos.filter(k=>!k.cuota);
+ $('#lesc').innerHTML=`<h3 style="margin-top:0">Recorrido de la mañana</h3>`+S.chicos.map(k=>`<div class="chico"><div class="hd"><span><b>${esc(k.n)}</b><br><span style="color:var(--soft);font-size:14px">${esc(k.dir)} a ${esc(k.esc)}</span></span><span class="est ${k.paso===3?'e2':k.paso?'e1':''}">${k.paso===3?'En la escuela':k.paso===2?'En la combi':k.paso===1?'Avisado':'Por buscar'}</span></div><div class="acts">${k.paso<3?`<a class="btn ${k.paso===2?'g':'y'} sm" style="text-decoration:none" target="_blank" rel="noopener" data-paso="${k.id}" href="${waLink(`Hola ${k.padre.split(' ')[0]}! ${k.n.split(' ')[0]} ${PASOS[k.paso][1]}`,'549'+k.tel.replace(/\D/g,''))}">${PASOS[k.paso][0]}</a>`:''}</div></div>`).join('')+
+ `<button class="btn alt" id="reset">Empezar recorrido de nuevo</button><h3>Cuotas de ${new Date().toLocaleDateString('es-AR',{month:'long'})}</h3>`+S.chicos.map(k=>`<div class="chico"><div class="hd"><span>${esc(k.n)}<br><span style="font-size:14px;color:var(--soft)">${esc(k.padre)}</span></span><span>${k.cuota?'<b style="color:var(--accent)">Pagada</b>':`<span class="debe">Debe ${money(52000)}</span>`}</span></div>${k.cuota?'':`<div class="acts"><a class="btn alt sm" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Hola ${k.padre.split(' ')[0]}! Te recordamos la cuota del transporte de ${k.n.split(' ')[0]} (${money(52000)}). Alias: fletes.ruta40. Gracias!`,'549'+k.tel.replace(/\D/g,''))}">Recordar cuota</a><button class="btn sm" data-cuo="${k.id}">Marcar pagada</button></div>`}</div>`).join('')+`<p style="font-weight:700">${ld.length?`${ld.length} cuotas pendientes`:'Todas las cuotas al día'}</p>`}
+$('#lesc').addEventListener('click',e=>{const p=e.target.closest('[data-paso]'),c=e.target.dataset.cuo;
+ if(p){const k=S.chicos.find(x=>x.id===p.dataset.paso);k.paso++;save('chicos');setTimeout(rEsc,250)}
+ if(c){S.chicos.find(x=>x.id===c).cuota=1;save('chicos');rEsc();toast('Cuota registrada')}
+ if(e.target.id==='reset'){S.chicos.forEach(k=>k.paso=0);save('chicos');rEsc()}});
+
+setupNombre('Fletes Ruta 40');
+setupTabs(id=>({viajes:rViajes,nuevo:rNuevo,chof:rChof,esc:rEsc})[id]());
+</script>
+</body>
+</html>

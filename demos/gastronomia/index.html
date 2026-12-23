@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo gastronomía: carta, pedidos, salón y cocina</title>
+<meta name="description" content="Beta de app para restaurantes, bares y rotiserías: carta QR, pedidos por WhatsApp, reservas, plano del salón, pantalla de cocina, stock, costos y clientes frecuentes.">
+<!--RUBRO:gastronomía-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#fff;--ink:#183a2e;--soft:#5d6e66;--line:#c9d3ce;--accent:#e3b23c;--wine:#7a1f2b;--paper:#f3f6f4;--focus:#7a1f2b}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Work Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'Rozha One',Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px}
+header.top{text-align:center;padding:34px 18px 22px;border-bottom:6px double var(--ink)}
+header.top h1{font-size:clamp(40px,11vw,76px);letter-spacing:-.01em}
+header.top p{margin:6px 0 0;color:var(--soft)}
+header.top .ren{margin-top:10px;background:none;border:1px solid var(--line);padding:4px 10px;font-size:13px;color:var(--soft)}
+nav{position:sticky;top:0;z-index:5;background:var(--accent)}
+nav .in{display:flex;gap:2px;max-width:880px;margin:0 auto;padding:0 8px;overflow-x:auto;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;padding:14px 14px 12px;font-weight:700;white-space:nowrap;border-bottom:4px solid transparent;color:var(--ink)}
+nav button[aria-current=page]{border-bottom-color:var(--ink)}
+section[data-view]{padding:26px 0}
+.lead{color:var(--soft);margin:4px 0 18px;max-width:60ch}
+h2{font-size:34px}
+h3{font-size:24px;margin:26px 0 6px;color:var(--wine)}
+/* carta */
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0}
+.item .nm{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:17px}
+.item .nm::after{content:"";flex:1;border-bottom:2px dotted var(--line);transform:translateY(-4px)}
+.item .pr{font-weight:700;font-size:17px}
+.item .ds{grid-column:1;color:var(--soft);font-size:14px}
+.item .add{grid-column:2;grid-row:2;justify-self:end;border:1.5px solid var(--ink);background:var(--bg);padding:2px 12px;font-weight:700}
+.item.agotado .nm,.item.agotado .pr{color:#9aa6a0;text-decoration:line-through}
+.qrbox{display:flex;gap:16px;align-items:center;background:var(--paper);padding:14px;margin:4px 0 8px}
+.qrbox svg{width:84px;height:84px;flex:none}
+.stars{color:var(--accent);letter-spacing:2px}
+.rev{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:10px 0;font-size:15px}
+.rev b{display:block}
+.cart{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:20px}
+.cart button{background:var(--accent);color:var(--ink);border:0;padding:10px 14px;font-weight:700}
+/* formularios */
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);background:#fff;border-radius:0}
+input:focus,select:focus{border-color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}
+.btn{background:var(--ink);color:#fff;border:0;padding:12px 18px;font-weight:700;margin-top:14px}
+.btn.alt{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink)}
+.btn.wine{background:var(--wine)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--soft);font-size:13px;border-bottom:2px solid var(--ink);padding:6px 4px}
+td{border-bottom:1px solid var(--line);padding:9px 4px;vertical-align:top}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border:1.5px solid currentColor}
+.tag.bad{color:var(--wine)}
+.empty{color:var(--soft);font-style:italic;padding:10px 0}
+/* salón */
+.plano{position:relative;background:var(--paper);aspect-ratio:4/3;border:2px solid var(--ink);margin-top:10px;max-width:640px}
+.plano .zona{position:absolute;font-size:12px;color:var(--soft)}
+.mesa{position:absolute;transform:translate(-50%,-50%);border:2px solid var(--ink);background:#fff;font-weight:700;display:grid;place-items:center;font-size:15px;line-height:1.1;text-align:center}
+.mesa small{display:block;font-weight:500;font-size:9px;letter-spacing:-.02em}
+.mesa.r{border-radius:50%}
+.mesa.ocupada{background:var(--ink);color:#fff}
+.mesa.cuenta{background:var(--wine);color:#fff;border-color:var(--wine)}
+.mesa.reservada{background:var(--accent)}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:8px}
+.leyenda i{display:inline-block;width:12px;height:12px;border:2px solid var(--ink);vertical-align:-1px;margin-right:4px}
+/* cocina */
+.kds{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:10px}
+.kcol h3{margin:0 0 8px;font-size:20px;color:var(--ink);border-bottom:3px solid var(--ink)}
+.ticket{background:#fff;border:1.5px solid var(--ink);padding:10px 12px;margin-bottom:10px;width:100%;text-align:left}
+.ticket header{display:flex;justify-content:space-between;font-weight:700}
+.ticket ul{margin:6px 0;padding-left:18px}
+.ticket .t{font-size:13px;color:var(--soft)}
+.ticket.late{border-color:var(--wine);box-shadow:inset 4px 0 0 var(--wine)}
+.sellos{display:flex;gap:6px;flex-wrap:wrap}
+.sello{width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:12px}
+.sello.on{background:var(--ink);color:var(--accent)}
+.split{display:grid;gap:26px}
+@media(min-width:760px){.split{grid-template-columns:1fr 1fr}}
+.footbar{--foot-border:6px double var(--ink)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 data-nombre>Bodegón del Centro</h1>
+  <p>Cocina casera, mesas y pedidos para llevar</p>
+  <button class="ren" data-renombrar type="button">Cambiar nombre del local</button>
+</header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="carta">Carta</button><button data-tab="reservas">Reservas</button><button data-tab="salon">Salón</button><button data-tab="cocina">Cocina</button><button data-tab="stock">Stock y costos</button><button data-tab="clientes">Clientes</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="carta">
+    <div class="qrbox"><div id="qrMesa"></div><div><b>Esta es la carta que ve el cliente al escanear el QR de la mesa.</b><br><span class="stars" aria-hidden="true">★★★★★</span> 4,6 en Google, con 312 reseñas de ejemplo</div></div>
+    <div id="carta"></div>
+    <h3>Lo que dicen en Google</h3>
+    <div class="rev"><b>Mariela G. <span class="stars">★★★★★</span></b>La milanesa a caballo es enorme y el flan, de los de antes.</div>
+    <div class="rev"><b>Juan P. <span class="stars">★★★★</span></b>Atención rápida un sábado lleno. Volvemos seguro.</div>
+    <div class="cart" id="cartBar" hidden><span id="cartTxt"></span><button type="button" id="cartGo">Revisar y pedir</button></div>
+  </section>
+
+  <section data-view="reservas">
+    <h2>Reservas</h2>
+    <p class="lead">El cliente elige día, hora y cantidad de personas. La reserva aparece en el plano del salón.</p>
+    <div class="split">
+      <form id="fRes">
+        <div class="row"><div><label for="rFecha">Día</label><input id="rFecha" type="date" required></div><div><label for="rHora">Hora</label><select id="rHora"></select></div></div>
+        <div class="row"><div><label for="rPers">Personas</label><input id="rPers" type="number" min="1" max="20" value="2" required></div><div><label for="rMesa">Mesa</label><select id="rMesa"></select></div></div>
+        <label for="rNom">Nombre</label><input id="rNom" required autocomplete="name">
+        <label for="rTel">Celular</label><input id="rTel" type="tel" required inputmode="tel">
+        <button class="btn">Confirmar reserva</button>
+      </form>
+      <div><h3 style="margin-top:0">Próximas reservas</h3><div id="resList"></div></div>
+    </div>
+  </section>
+
+  <section data-view="salon">
+    <h2>Salón</h2>
+    <p class="lead">Tocá una mesa para abrirla, cargar la comanda y mandarla a cocina. Desde la misma mesa se pide la cuenta y se cobra.</p>
+    <div class="plano" id="plano"></div>
+    <div class="leyenda"><span><i></i>Libre</span><span><i style="background:var(--ink)"></i>Ocupada</span><span><i style="background:var(--accent)"></i>Reservada hoy</span><span><i style="background:var(--wine);border-color:var(--wine)"></i>Pidió la cuenta</span></div>
+    <h3>Ventas de hoy</h3><div id="ventas"></div>
+  </section>
+
+  <section data-view="cocina">
+    <h2>Pantalla de cocina</h2>
+    <p class="lead">Las comandas llegan del salón y de los pedidos por WhatsApp. Tocá un ticket para pasarlo al siguiente paso. Si pasan 15 minutos, se marca en bordó.</p>
+    <div class="kds" id="kds"></div>
+  </section>
+
+  <section data-view="stock">
+    <h2>Stock y costos</h2>
+    <p class="lead">Cada plato descuenta sus ingredientes al venderse. Con el costo de la receta ves cuánto ganás por plato.</p>
+    <h3>Insumos</h3><div id="insumos"></div>
+    <h3>Costo por plato</h3><div id="costos"></div>
+  </section>
+
+  <section data-view="clientes">
+    <h2>Clientes frecuentes</h2>
+    <p class="lead">Tarjeta de sellos digital: con 8 visitas el cliente se lleva un postre de regalo.</p>
+    <form id="fSello" class="row" style="align-items:end"><div><label for="sTel">Celular del cliente</label><input id="sTel" type="tel" required inputmode="tel"></div><div><label for="sNom">Nombre (si es nuevo)</label><input id="sNom"></div><div><button class="btn" style="width:100%">Sumar sello</button></div></form>
+    <div id="clis" style="margin-top:16px"></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20gastronom%C3%ADa%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-gastro';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const D={
+ insumos:[{id:'carne',n:'Nalga (kg)',q:9,min:5,c:9800},{id:'pan',n:'Pan rallado (kg)',q:6,min:2,c:2400},{id:'huevo',n:'Huevos (u)',q:80,min:30,c:230},{id:'papa',n:'Papa (kg)',q:12,min:8,c:900},{id:'harina',n:'Harina 000 (kg)',q:10,min:4,c:1100},{id:'tomate',n:'Salsa de tomate (l)',q:3,min:4,c:2600},{id:'leche',n:'Leche (l)',q:12,min:6,c:1300},{id:'queso',n:'Muzzarella (kg)',q:4,min:2,c:8900}],
+ menu:[
+  {id:'emp',cat:'Para empezar',n:'Empanadas de carne cortada a cuchillo',d:'Media docena, al horno',p:9600,r:[['carne',.25],['harina',.2]]},
+  {id:'prov',cat:'Para empezar',n:'Provoleta a la plancha',d:'Con orégano y aceite de oliva',p:7800,r:[['queso',.2]]},
+  {id:'mila',cat:'Principales',n:'Milanesa a caballo',d:'Con dos huevos fritos y papas fritas',p:15900,r:[['carne',.25],['pan',.06],['huevo',3],['papa',.35]]},
+  {id:'napo',cat:'Principales',n:'Milanesa napolitana',d:'Jamón, salsa y muzzarella gratinada',p:16900,r:[['carne',.25],['pan',.06],['huevo',1],['tomate',.08],['queso',.12],['papa',.35]]},
+  {id:'noq',cat:'Pastas',n:'Ñoquis de papa',d:'Con fileto o bolognesa',p:11200,r:[['papa',.3],['harina',.1],['tomate',.12]]},
+  {id:'flan',cat:'Postres',n:'Flan casero',d:'Con dulce de leche o crema',p:5200,r:[['huevo',2],['leche',.25]]},
+  {id:'agua',cat:'Bebidas',n:'Agua con o sin gas',d:'500 ml',p:2500,r:[]},
+  {id:'vino',cat:'Bebidas',n:'Vino de la casa',d:'Jarra de medio litro',p:6800,r:[]}],
+ mesas:[{id:1,x:14,y:20,r:1},{id:2,x:34,y:20,r:1},{id:3,x:54,y:20,r:1},{id:4,x:14,y:52},{id:5,x:34,y:52},{id:6,x:54,y:52},{id:7,x:84,y:22,big:1},{id:8,x:84,y:58,big:1},{id:9,x:20,y:84},{id:10,x:44,y:84}],
+ abiertas:{2:{items:[['mila',2],['vino',1]],desde:Date.now()-38*60e3},5:{items:[['noq',1],['agua',1]],desde:Date.now()-12*60e3,cuenta:1}},
+ comandas:[{id:'A1',origen:'Mesa 2',items:[['mila',2]],t:Date.now()-17*60e3,e:1},{id:'A2',origen:'Mesa 5',items:[['noq',1]],t:Date.now()-6*60e3,e:2},{id:'A3',origen:'WhatsApp: Laura',items:[['emp',1],['napo',1]],t:Date.now()-3*60e3,e:0}],
+ reservas:[{id:'R1',f:hoyISO(),h:'21:30',p:4,mesa:7,n:'Familia Ríos',tel:'2944 551234'},{id:'R2',f:hoyISO(1),h:'13:00',p:2,mesa:3,n:'Andrés M.',tel:'2944 609911'}],
+ ventas:[{mesa:'Mesa 4',total:34700,h:'13:42'},{mesa:'WhatsApp: Ana',total:21100,h:'14:05'}],
+ clientes:[{tel:'2944551234',n:'Marta Ríos',s:6},{tel:'2944609911',n:'Andrés M.',s:3}]
+};
+let S={};['insumos','menu','abiertas','comandas','reservas','ventas','clientes'].forEach(k=>S[k]=store.get(k,D[k]));
+const save=k=>store.set(k,S[k]);
+const plato=id=>S.menu.find(m=>m.id===id);
+const disponible=m=>m.r.every(([i,q])=>(S.insumos.find(x=>x.id===i)?.q||0)>=q);
+const costo=m=>m.r.reduce((a,[i,q])=>a+q*(S.insumos.find(x=>x.id===i)?.c||0),0);
+const totalItems=it=>it.reduce((a,[id,q])=>a+plato(id).p*q,0);
+const descontar=it=>{it.forEach(([id,q])=>plato(id).r.forEach(([i,c])=>{const x=S.insumos.find(z=>z.id===i);if(x)x.q=Math.max(0,+(x.q-c*q).toFixed(2))}));save('insumos')};
+let cart={};
+
+function rCarta(){
+ $('#qrMesa').innerHTML=qrSVG('carta-mesa');
+ const cats=[...new Set(S.menu.map(m=>m.cat))];
+ $('#carta').innerHTML=cats.map(c=>`<h3>${esc(c)}</h3>`+S.menu.filter(m=>m.cat===c).map(m=>{const ok=disponible(m);return `<div class="item ${ok?'':'agotado'}"><span class="nm">${esc(m.n)}</span><span class="pr">${money(m.p)}</span><span class="ds">${esc(m.d)}${ok?'':' (sin stock por hoy)'}</span>${ok?`<button class="add" type="button" data-add="${m.id}" aria-label="Agregar ${esc(m.n)}">${cart[m.id]?'+ '+cart[m.id]:'Agregar'}</button>`:''}</div>`}).join('')).join('');
+ const n=Object.values(cart).reduce((a,b)=>a+b,0);
+ $('#cartBar').hidden=!n; $('#cartTxt').textContent=`${n} ${n===1?'plato':'platos'}, ${money(totalItems(Object.entries(cart)))}`;
+}
+$('#carta').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;rCarta()});
+$('#cartGo').addEventListener('click',()=>{
+ const it=Object.entries(cart);
+ modal(`<h2>Tu pedido</h2><table>${it.map(([id,q])=>`<tr><td>${q} × ${esc(plato(id).n)}</td><td style="text-align:right">${money(plato(id).p*q)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td style="text-align:right"><b>${money(totalItems(it))}</b></td></tr></table>
+ <form id="fPed"><label for="pNom">Tu nombre</label><input id="pNom" required><label for="pTipo">¿Cómo lo querés?</label><select id="pTipo"><option>Retiro en el local</option><option>Envío a domicilio</option></select><label for="pDir">Dirección (si es envío)</label><input id="pDir">
+ <button class="btn">Enviar pedido por WhatsApp</button> <button class="btn alt" type="button" data-close>Seguir mirando</button></form><p class="lead" style="font-size:13px">En la versión para tu local el mensaje llega directo al WhatsApp del negocio y el pedido entra en la pantalla de cocina.</p>`,d=>{
+  $('#fPed',d).addEventListener('submit',ev=>{ev.preventDefault();const nom=$('#pNom',d).value.trim();
+   const txt=`Hola! Soy ${nom}. Quiero pedir:\n${it.map(([id,q])=>`${q} x ${plato(id).n}`).join('\n')}\nTotal: ${money(totalItems(it))}\n${$('#pTipo',d).value}${$('#pDir',d).value?': '+$('#pDir',d).value:''}`;
+   S.comandas.push({id:uid(),origen:'WhatsApp: '+nom,items:it,t:Date.now(),e:0});save('comandas');
+   window.open(waLink(txt),'_blank');cart={};closeModal();rCarta();toast('Pedido enviado. Ya figura en la pantalla de cocina.');});
+ });
+});
+
+function rReservas(){
+ const hs=[];for(let h=12;h<=23;h++){if(h>15&&h<20)continue;hs.push(h+':00',h+':30')}
+ $('#rHora').innerHTML=hs.map(h=>`<option>${h}</option>`).join('');
+ $('#rMesa').innerHTML=S.mesas().map(m=>`<option value="${m.id}">Mesa ${m.id}${m.big?' (6 personas)':''}</option>`).join('');
+ if(!$('#rFecha').value)$('#rFecha').value=hoyISO();
+ const l=[...S.reservas].filter(r=>r.f>=hoyISO()).sort((a,b)=>(a.f+a.h).localeCompare(b.f+b.h));
+ $('#resList').innerHTML=l.length?`<table>${l.map(r=>`<tr><td><b>${diaSemana(r.f)} ${fechaCorta(r.f)}, ${r.h}</b><br>${esc(r.n)}, ${r.p} personas, mesa ${r.mesa}</td><td style="text-align:right"><a href="${waLink(`Hola ${r.n}! Te confirmamos la reserva para ${r.p} el ${diaSemana(r.f)} ${fechaCorta(r.f)} a las ${r.h}. Te esperamos.`, '549'+r.tel.replace(/\D/g,''))}" target="_blank" rel="noopener">Confirmar por WhatsApp</a><br><button class="btn alt" style="margin-top:6px;padding:4px 10px" data-delres="${r.id}">Cancelar</button></td></tr>`).join('')}</table>`:'<p class="empty">Todavía no hay reservas. Cargá la primera con el formulario.</p>';
+}
+S.mesas=()=>D.mesas;
+$('#fRes').addEventListener('submit',e=>{e.preventDefault();
+ const r={id:uid(),f:$('#rFecha').value,h:$('#rHora').value,p:+$('#rPers').value,mesa:+$('#rMesa').value,n:$('#rNom').value.trim(),tel:$('#rTel').value.trim()};
+ if(S.reservas.some(x=>x.f===r.f&&x.h===r.h&&x.mesa===r.mesa))return toast('Esa mesa ya está reservada a esa hora. Elegí otra.');
+ S.reservas.push(r);save('reservas');e.target.reset();rReservas();toast('Reserva confirmada para '+r.n);});
+$('#resList').addEventListener('click',e=>{const id=e.target.dataset.delres;if(!id)return;S.reservas=S.reservas.filter(r=>r.id!==id);save('reservas');rReservas();toast('Reserva cancelada')});
+
+function rSalon(){
+ const resHoy=S.reservas.filter(r=>r.f===hoyISO());
+ $('#plano').innerHTML=`<span class="zona" style="left:8px;top:6px">Ventanal</span><span class="zona" style="right:8px;bottom:6px">Barra</span>`+S.mesas().map(m=>{const a=S.abiertas[m.id],rv=resHoy.find(r=>r.mesa===m.id);
+  const cls=a?(a.cuenta?'cuenta':'ocupada'):rv?'reservada':'';const sz=m.big?'width:19%;height:22%':'width:15%;aspect-ratio:1';
+  const sub=a?money(totalItems(a.items)):rv?rv.h:'';
+  return `<button type="button" class="mesa ${m.r?'r':''} ${cls}" style="left:${m.x}%;top:${m.y}%;${sz}" data-mesa="${m.id}" aria-label="Mesa ${m.id}">${m.id}<small>${sub}</small></button>`}).join('');
+ const tot=S.ventas.reduce((a,v)=>a+v.total,0);
+ $('#ventas').innerHTML=`<table>${S.ventas.map(v=>`<tr><td>${v.h}</td><td>${esc(v.mesa)}</td><td style="text-align:right">${money(v.total)}</td></tr>`).join('')}<tr><td></td><td><b>Total del día</b></td><td style="text-align:right"><b>${money(tot)}</b></td></tr></table>`;
+}
+$('#plano').addEventListener('click',e=>{const b=e.target.closest('[data-mesa]');if(b)abrirMesa(+b.dataset.mesa)});
+function abrirMesa(id){
+ const a=S.abiertas[id]||{items:[],desde:Date.now()};let nuevos=[];
+ const draw=d=>{$('#mItems',d).innerHTML=(a.items.length||nuevos.length)?`<table>${a.items.map(([p,q])=>`<tr><td>${q} × ${esc(plato(p).n)}</td><td style="text-align:right">${money(plato(p).p*q)}</td></tr>`).join('')}${nuevos.map(([p,q])=>`<tr><td><b>${q} × ${esc(plato(p).n)}</b> <span class="tag">sin enviar</span></td><td style="text-align:right">${money(plato(p).p*q)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td style="text-align:right"><b>${money(totalItems([...a.items,...nuevos]))}</b></td></tr></table>`:'<p class="empty">Mesa libre. Agregá el primer plato.</p>'};
+ modal(`<h2>Mesa ${id}</h2><div id="mItems"></div>
+  <div class="row" style="align-items:end"><div><label for="mPl">Plato</label><select id="mPl">${S.menu.filter(disponible).map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join('')}</select></div><div style="max-width:90px"><label for="mQ">Cant.</label><input id="mQ" type="number" min="1" value="1"></div></div>
+  <button class="btn alt" id="mAdd" type="button">Agregar</button> <button class="btn" id="mSend" type="button">Mandar a cocina</button>
+  <div id="mCobro" style="border-top:2px solid var(--ink);margin-top:18px;padding-top:4px"></div>`,d=>{
+  draw(d);
+  const cobro=()=>{$('#mCobro',d).innerHTML=a.items.length?(a.cuenta?`<p><b>La mesa pidió la cuenta.</b> El cliente puede pagar escaneando este QR con Mercado Pago o la app de su banco.</p><div style="display:flex;gap:14px;align-items:center">${qrSVG('mesa'+id+a.items.length,110)}<div>Total a pagar<br><b style="font-size:26px">${money(totalItems(a.items))}</b><br>Alias de ejemplo: bodegon.centro.mp</div></div><button class="btn wine" id="mCerrar" type="button">Registrar pago y liberar mesa</button>`:`<button class="btn wine" id="mCuenta" type="button">Pedir la cuenta</button>`):''};
+  cobro();
+  $('#mAdd',d).onclick=()=>{nuevos.push([$('#mPl',d).value,Math.max(1,+$('#mQ',d).value||1)]);draw(d)};
+  $('#mSend',d).onclick=()=>{if(!nuevos.length)return toast('Primero agregá algún plato');a.items.push(...nuevos);S.abiertas[id]=a;S.comandas.push({id:uid(),origen:'Mesa '+id,items:nuevos,t:Date.now(),e:0});descontar(nuevos);nuevos=[];save('abiertas');save('comandas');draw(d);cobro();rSalon();toast('Comanda enviada a cocina')};
+  d.addEventListener('click',ev=>{
+   if(ev.target.id==='mCuenta'){a.cuenta=1;save('abiertas');cobro();rSalon()}
+   if(ev.target.id==='mCerrar'){S.ventas.push({mesa:'Mesa '+id,total:totalItems(a.items),h:hora()});delete S.abiertas[id];save('ventas');save('abiertas');closeModal();rSalon();toast('Pago registrado. Mesa '+id+' libre.')}
+  });
+ });
+}
+
+function rCocina(){
+ const cols=[['Nuevas',0],['En preparación',1],['Listas para salir',2]];
+ $('#kds').innerHTML=cols.map(([t,e])=>{const l=S.comandas.filter(c=>c.e===e);return `<div class="kcol"><h3>${t} (${l.length})</h3>${l.map(c=>{const min=Math.floor((Date.now()-c.t)/60e3);return `<button type="button" class="ticket ${min>=15&&e<2?'late':''}" data-k="${c.id}"><header><span>${esc(c.origen)}</span><span>${min} min</span></header><ul>${c.items.map(([p,q])=>`<li>${q} × ${esc(plato(p).n)}</li>`).join('')}</ul><span class="t">${e<2?'Tocá para avanzar':'Tocá cuando salga del pase'}</span></button>`}).join('')||'<p class="empty">Nada por acá</p>'}</div>`}).join('');
+}
+$('#kds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const c=S.comandas.find(x=>x.id===b.dataset.k);
+ if(c.e<2){c.e++;if(c.origen.startsWith('WhatsApp')&&c.e===1)descontar(c.items)}else S.comandas=S.comandas.filter(x=>x!==c);save('comandas');rCocina()});
+setInterval(()=>{if(!$('[data-view=cocina]').hidden)rCocina()},30e3);
+
+function rStock(){
+ $('#insumos').innerHTML=`<table><tr><th>Insumo</th><th>Hay</th><th>Mínimo</th><th>Costo</th><th></th></tr>${S.insumos.map(i=>`<tr><td>${esc(i.n)} ${i.q<i.min?'<span class="tag bad">reponer</span>':''}</td><td>${(+i.q).toLocaleString('es-AR')}</td><td>${i.min}</td><td>${money(i.c)}</td><td style="white-space:nowrap"><button class="btn alt" style="margin:0;padding:2px 10px" data-ing="${i.id}" aria-label="Cargar compra de ${esc(i.n)}">+ compra</button></td></tr>`).join('')}</table>`;
+ $('#costos').innerHTML=`<table><tr><th>Plato</th><th>Costo</th><th>Precio</th><th>Ganancia</th></tr>${S.menu.filter(m=>m.r.length).map(m=>{const c=costo(m),g=(m.p-c)/m.p*100;return `<tr><td>${esc(m.n)}</td><td>${money(c)}</td><td>${money(m.p)}</td><td>${g<60?'<span class="tag bad">'+g.toFixed(0)+'%</span>':g.toFixed(0)+'%'}</td></tr>`}).join('')}</table><p class="lead" style="font-size:14px">Si la ganancia baja del 60 %, se marca para revisar el precio.</p>`;
+}
+$('#insumos').addEventListener('click',e=>{const id=e.target.dataset.ing;if(!id)return;const i=S.insumos.find(x=>x.id===id);const v=prompt(`¿Cuánto entró de ${i.n}?`,'5');if(!v||isNaN(+v.replace(',','.')))return;i.q=+(i.q+ +v.replace(',','.')).toFixed(2);save('insumos');rStock();toast('Stock actualizado')});
+
+function rClientes(){
+ $('#clis').innerHTML=S.clientes.length?`<table>${S.clientes.map(c=>`<tr><td><b>${esc(c.n||'Sin nombre')}</b><br><span style="color:var(--soft)">${esc(c.tel)}</span></td><td><div class="sellos" aria-label="${c.s} de 8 sellos">${Array.from({length:8},(_,i)=>`<span class="sello ${i<c.s?'on':''}">${i===7?'★':''}</span>`).join('')}</div></td></tr>`).join('')}</table>`:'<p class="empty">Sumá el primer sello con el celular del cliente.</p>';
+}
+$('#fSello').addEventListener('submit',e=>{e.preventDefault();const tel=$('#sTel').value.replace(/\D/g,'');let c=S.clientes.find(x=>x.tel===tel);
+ if(!c){c={tel,n:$('#sNom').value.trim(),s:0};S.clientes.unshift(c)}c.s++;
+ if(c.s>=8){toast(`${c.n||'El cliente'} completó la tarjeta: ¡postre de regalo!`);c.s=0}else toast(`Sello sumado: ${c.s} de 8`);
+ save('clientes');e.target.reset();rClientes()});
+
+setupNombre('Bodegón del Centro');
+setupTabs(id=>({carta:rCarta,reservas:rReservas,salon:rSalon,cocina:rCocina,stock:rStock,clientes:rClientes})[id]());
+</script>
+</body>
+</html>

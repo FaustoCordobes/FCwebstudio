@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo belleza: turnos por servicio, comisiones y tarjeta de fidelidad</title>
+<meta name="description" content="Beta de app para peluquerías, barberías y centros de estética: reserva por servicio y profesional, agenda del día, caja con comisiones por empleado y tarjeta de fidelidad digital.">
+<!--RUBRO:belleza-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#2a1433;--ink:#f6ece0;--soft:#c9b4c4;--line:#4a2c55;--accent:#e9d7b7;--rose:#d98ba5;--card:#341a40;--fc-radius:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'Jost',system-ui,sans-serif}
+h1,h2,h3{font-family:'Italiana',Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px}
+header.top{text-align:center;padding:40px 18px 26px}
+header.top h1{font-size:clamp(42px,12vw,84px);letter-spacing:.02em;color:var(--accent)}
+header.top p{margin:6px 0 0;color:var(--soft);letter-spacing:.06em}
+header.top button{margin-top:12px;background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+nav .in{display:flex;justify-content:center;gap:4px;max-width:920px;margin:0 auto;overflow-x:auto;padding:0 12px}
+nav button{background:none;border:0;color:var(--soft);padding:14px 12px;font-weight:500;white-space:nowrap;font-size:16px}
+nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+section[data-view]{padding:28px 0}
+h2{font-size:44px;color:var(--accent)}
+h3{font-size:28px;margin:24px 0 10px;color:var(--accent)}
+.lead{color:var(--soft);margin:6px 0 20px;max-width:58ch}
+.paso{border-top:1px solid var(--line);padding:16px 0}
+.paso>p{margin:0 0 10px;font-weight:600}
+.paso>p span{font-family:'Italiana',serif;font-size:28px;color:var(--rose);margin-right:10px;vertical-align:-3px}
+.paso.off{opacity:.35;pointer-events:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.opt{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:12px 14px;text-align:left}
+.opt small{display:block;color:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--bg)}
+.opt[aria-pressed=true] small{color:#5a4060}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.slots button{background:none;border:1px solid var(--line);color:var(--ink);padding:7px 12px;min-width:70px}
+.slots button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--bg);font-weight:600}
+.slots button:disabled{text-decoration:line-through;opacity:.35}
+.dias{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.dias button{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;white-space:nowrap}
+.dias button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+label{display:block;font-size:14px;color:var(--soft);margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+input:focus{border-color:var(--accent)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+.btn{background:var(--accent);color:var(--bg);border:0;padding:13px 22px;font-weight:600;margin-top:14px;letter-spacing:.02em}
+.btn.alt{background:none;color:var(--accent);border:1px solid var(--accent)}
+.btn.sm{padding:5px 12px;margin:0;font-size:14px}
+.ag{border-top:1px solid var(--line)}
+.ag .it{display:grid;grid-template-columns:64px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.ag .h{font-family:'Italiana',serif;font-size:26px;color:var(--rose)}
+.ag .it.done{opacity:.5}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:9px 4px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--soft);font-size:14px}
+td.n,th.n{text-align:right}
+.tot{font-family:'Italiana',serif;font-size:54px;color:var(--accent);line-height:1}
+.tarjeta{max-width:400px;aspect-ratio:1.6;background:linear-gradient(135deg,#e9d7b7,#d9b98a);color:#2a1433;padding:20px 22px;position:relative;display:flex;flex-direction:column;justify-content:space-between;margin:14px 0}
+.tarjeta .nm{font-family:'Italiana',serif;font-size:30px;line-height:1}
+.tarjeta .st{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:calc(100% - 84px);width:220px}
+.tarjeta .st i{aspect-ratio:1;font-size:9px!important;border:1.5px solid #2a1433;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600}
+.tarjeta .st i.on{background:#2a1433;color:#e9d7b7}
+.tarjeta .qr{position:absolute;right:16px;bottom:16px;width:58px;height:58px}
+.tarjeta .qr svg{width:58px;height:58px}
+.empty{color:var(--soft)}
+.footbar{--foot-border:1px solid var(--line)}
+.footbar .fc-foot a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 data-nombre>Estudio Alma</h1>
+  <p>Peluquería, barbería y estética</p>
+  <button type="button" data-renombrar>Cambiar nombre</button>
+</header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="reservar">Reservar turno</button><button data-tab="agenda">Agenda del día</button><button data-tab="caja">Caja y comisiones</button><button data-tab="fide">Tarjeta de fidelidad</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="reservar">
+    <h2>Reservá tu turno</h2>
+    <p class="lead">Así lo ve el cliente desde el link de Instagram o WhatsApp. Los horarios ocupados no se pueden elegir.</p>
+    <div class="paso" id="p1"><p><span>1</span>Elegí el servicio</p><div class="opts" id="servs"></div></div>
+    <div class="paso off" id="p2"><p><span>2</span>¿Con quién?</p><div class="opts" id="pros"></div></div>
+    <div class="paso off" id="p3"><p><span>3</span>Día y horario</p><div class="dias" id="dias"></div><div class="slots" id="slots"></div></div>
+    <div class="paso off" id="p4"><p><span>4</span>Tus datos</p><form id="fRes"><div class="row"><div><label for="rN">Nombre</label><input id="rN" required autocomplete="name"></div><div><label for="rT">Celular</label><input id="rT" type="tel" required></div></div><p id="resumen" style="margin:14px 0 0"></p><button class="btn">Confirmar turno</button></form></div>
+  </section>
+  <section data-view="agenda">
+    <h2>Agenda de hoy</h2>
+    <p class="lead">Cuando termina el servicio, se cobra desde acá y la comisión se suma sola a quien lo hizo.</p>
+    <label for="fPro">Ver agenda de</label><select id="fPro" style="max-width:260px"></select>
+    <div class="ag" id="ag" style="margin-top:14px"></div>
+  </section>
+  <section data-view="caja">
+    <h2>Caja y comisiones</h2>
+    <p class="lead">Lo cobrado hoy y cuánto le corresponde a cada profesional según su porcentaje.</p>
+    <p style="margin:0;color:var(--soft)">Total cobrado hoy</p><div class="tot" id="tot"></div>
+    <h3>Por profesional</h3><table id="com"></table>
+    <h3>Movimientos</h3><table id="mov"></table>
+  </section>
+  <section data-view="fide">
+    <h2>Tarjeta de fidelidad</h2>
+    <p class="lead">Cada servicio cobrado suma un sello. Al décimo, el corte es de regalo. El cliente la guarda en su celular.</p>
+    <form id="fBus" class="row" style="align-items:end"><div><label for="bT">Celular del cliente</label><input id="bT" type="tel" placeholder="Ej: 2944 512233"></div><div><button class="btn" style="width:100%">Buscar tarjeta</button></div></form>
+    <div id="card"></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20belleza%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-belleza';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const SERV=[{id:'corte',n:'Corte y peinado',d:45,p:16000},{id:'barba',n:'Corte y barba',d:45,p:14000},{id:'color',n:'Color completo',d:120,p:42000},{id:'mechas',n:'Mechas balayage',d:150,p:68000},{id:'manos',n:'Manicura semipermanente',d:60,p:15000},{id:'cejas',n:'Perfilado de cejas',d:30,p:8000}];
+const PROS=[{id:'vale',n:'Valentina',e:'Color y peinados',com:40},{id:'nico',n:'Nicolás',e:'Barbería',com:45},{id:'sofi',n:'Sofía',e:'Manos y cejas',com:40}];
+const HAB={vale:['corte','color','mechas'],nico:['corte','barba'],sofi:['manos','cejas']};
+const D={
+ tur:[{id:'T1',f:hoyISO(),h:'10:00',pro:'vale',sv:'color',n:'Carolina V.',tel:'2944 512233',st:''},{id:'T2',f:hoyISO(),h:'10:30',pro:'nico',sv:'barba',n:'Federico L.',tel:'2944 600112',st:'cob'},{id:'T3',f:hoyISO(),h:'12:00',pro:'sofi',sv:'manos',n:'Julieta P.',tel:'2944 433221',st:''},{id:'T4',f:hoyISO(),h:'16:00',pro:'nico',sv:'corte',n:'Tomás G.',tel:'2944 512299',st:''},{id:'T5',f:hoyISO(1),h:'11:00',pro:'vale',sv:'mechas',n:'Brenda S.',tel:'2944 455667',st:''}],
+ mov:[{h:'10:58',pro:'nico',sv:'barba',p:14000,pago:'Efectivo'}],
+ fide:[{tel:'2944512233',n:'Carolina V.',s:7},{tel:'2944600112',n:'Federico L.',s:3}]
+};
+let S={};['tur','mov','fide'].forEach(k=>S[k]=store.get(k,D[k]));
+const save=k=>store.set(k,S[k]);
+const sv=id=>SERV.find(s=>s.id===id),pr=id=>PROS.find(p=>p.id===id);
+const toMin=h=>+h.slice(0,2)*60+ +h.slice(3),toH=m=>`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+let sel={};
+
+function rReservar(){
+ $('#servs').innerHTML=SERV.map(s=>`<button type="button" class="opt" data-s="${s.id}" aria-pressed="${sel.s===s.id}">${s.n}<small>${s.d} min, ${money(s.p)}</small></button>`).join('');
+ $('#p2').classList.toggle('off',!sel.s);$('#p3').classList.toggle('off',!sel.p);$('#p4').classList.toggle('off',!sel.h);
+ $('#pros').innerHTML=PROS.filter(p=>!sel.s||HAB[p.id].includes(sel.s)).map(p=>`<button type="button" class="opt" data-p="${p.id}" aria-pressed="${sel.p===p.id}">${p.n}<small>${p.e}</small></button>`).join('');
+ sel.f=sel.f||hoyISO();
+ $('#dias').innerHTML=Array.from({length:6},(_,i)=>hoyISO(i)).filter(d=>new Date(d+'T12:00').getDay()!==0).map(d=>`<button type="button" data-f="${d}" aria-pressed="${sel.f===d}">${d===hoyISO()?'Hoy':diaSemana(d)} ${fechaCorta(d)}</button>`).join('');
+ if(sel.p&&sel.s){const dur=sv(sel.s).d,ocup=S.tur.filter(t=>t.pro===sel.p&&t.f===sel.f);const ahora=new Date().getHours()*60+new Date().getMinutes();let h='';
+  for(let m=9*60;m+dur<=19*60;m+=30){const choca=ocup.some(t=>m<toMin(t.h)+sv(t.sv).d&&toMin(t.h)<m+dur)||(sel.f===hoyISO()&&m<ahora);h+=`<button type="button" data-h="${toH(m)}" ${choca?'disabled':''} aria-pressed="${sel.h===toH(m)}">${toH(m)}</button>`}
+  $('#slots').innerHTML=h||'<p class="empty">No quedan horarios este día.</p>'}
+ if(sel.h)$('#resumen').innerHTML=`<b>${sv(sel.s).n}</b> con ${pr(sel.p).n}, ${diaSemana(sel.f)} ${fechaCorta(sel.f)} a las ${sel.h}. ${money(sv(sel.s).p)}`;
+}
+$('[data-view=reservar]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.s){sel={s:b.dataset.s,f:sel.f}}else if(b.dataset.p){sel.p=b.dataset.p;delete sel.h}else if(b.dataset.f){sel.f=b.dataset.f;delete sel.h}else if(b.dataset.h){sel.h=b.dataset.h}else return;rReservar()});
+$('#fRes').onsubmit=e=>{e.preventDefault();const t={id:uid(),f:sel.f,h:sel.h,pro:sel.p,sv:sel.s,n:$('#rN').value.trim(),tel:$('#rT').value.trim(),st:''};S.tur.push(t);save('tur');
+ const msg=`Hola ${t.n}! Tu turno quedó confirmado: ${sv(t.sv).n} con ${pr(t.pro).n}, ${diaSemana(t.f)} ${fechaCorta(t.f)} a las ${t.h}. Te esperamos!`;
+ modal(`<h2 style="font-size:36px">Turno confirmado</h2><p>${esc(msg)}</p><p class="empty">En la versión para tu local, este mensaje le llega solo al cliente y el turno aparece en la agenda del profesional.</p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${waLink(msg,'549'+t.tel.replace(/\D/g,''))}">Ver mensaje en WhatsApp</a> <button class="btn alt" data-close>Listo</button>`);
+ sel={};e.target.reset();rReservar()};
+
+function rAgenda(){const f=$('#fPro').value||'todos';
+ $('#fPro').innerHTML=`<option value="todos">Todo el equipo</option>`+PROS.map(p=>`<option value="${p.id}" ${f===p.id?'selected':''}>${p.n}</option>`).join('');
+ const l=S.tur.filter(t=>t.f===hoyISO()&&(f==='todos'||t.pro===f)).sort((a,b)=>a.h.localeCompare(b.h));
+ $('#ag').innerHTML=l.map(t=>`<div class="it ${t.st?'done':''}"><span class="h">${t.h}</span><span><b>${esc(t.n)}</b><br><span style="color:var(--soft)">${sv(t.sv).n} con ${pr(t.pro).n}</span></span>${t.st?'<span style="color:var(--soft)">Cobrado</span>':`<button class="btn sm" data-cob="${t.id}">Cobrar ${money(sv(t.sv).p)}</button>`}</div>`).join('')||'<p class="empty" style="padding:14px 0">No hay turnos para hoy.</p>';
+}
+$('#fPro').onchange=rAgenda;
+$('#ag').onclick=e=>{const id=e.target.dataset.cob;if(!id)return;const t=S.tur.find(x=>x.id===id);
+ modal(`<h2 style="font-size:34px">Cobrar a ${esc(t.n)}</h2><p>${sv(t.sv).n}: <b>${money(sv(t.sv).p)}</b></p><label for="mp">Medio de pago</label><select id="mp"><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Débito</option></select><button class="btn" id="okc">Registrar cobro</button>`,d=>{
+  $('#okc',d).onclick=()=>{t.st='cob';S.mov.push({h:hora(),pro:t.pro,sv:t.sv,p:sv(t.sv).p,pago:$('#mp',d).value});
+   const tel=t.tel.replace(/\D/g,'');let c=S.fide.find(x=>x.tel===tel);if(!c){c={tel,n:t.n,s:0};S.fide.push(c)}c.s=Math.min(10,c.s+1);
+   save('tur');save('mov');save('fide');closeModal();rAgenda();toast(`Cobrado. ${t.n} suma un sello (${c.s} de 10).`)}})};
+
+function rCaja(){const tot=S.mov.reduce((a,m)=>a+m.p,0);$('#tot').textContent=money(tot);
+ $('#com').innerHTML=`<tr><th>Profesional</th><th class="n">Servicios</th><th class="n">Facturó</th><th class="n">Comisión</th></tr>`+PROS.map(p=>{const l=S.mov.filter(m=>m.pro===p.id),f=l.reduce((a,m)=>a+m.p,0);return `<tr><td>${p.n} <span style="color:var(--soft)">(${p.com} %)</span></td><td class="n">${l.length}</td><td class="n">${money(f)}</td><td class="n"><b>${money(f*p.com/100)}</b></td></tr>`}).join('');
+ $('#mov').innerHTML=`<tr><th>Hora</th><th>Servicio</th><th>Pago</th><th class="n">Monto</th></tr>`+S.mov.map(m=>`<tr><td>${m.h}</td><td>${sv(m.sv).n}<br><span style="color:var(--soft)">${pr(m.pro).n}</span></td><td>${m.pago}</td><td class="n">${money(m.p)}</td></tr>`).join('');
+}
+
+function rFide(tel){const c=tel?S.fide.find(x=>x.tel===tel.replace(/\D/g,'')):S.fide[0];
+ if(!c){$('#card').innerHTML='<p class="empty">No hay tarjeta con ese celular. Se crea sola con el primer cobro.</p>';return}
+ $('#card').innerHTML=`<div class="tarjeta"><div><div class="nm">${esc(store.get('nombre','Estudio Alma'))}</div><div style="font-weight:500">${esc(c.n)}</div></div><div class="st" aria-label="${c.s} de 10 sellos">${Array.from({length:10},(_,i)=>`<i class="${i<c.s?'on':''}">${i===9?'Gratis':''}</i>`).join('')}</div><div class="qr">${qrSVG('fide'+c.tel,64)}</div></div><p>${c.s>=10?'<b>Tarjeta completa: el próximo corte es de regalo.</b>':`Le faltan ${10-c.s} sellos para el corte de regalo.`}</p>${c.s>=10?`<button class="btn" data-canje="${c.tel}">Canjear regalo</button>`:''}`;
+}
+$('#fBus').onsubmit=e=>{e.preventDefault();rFide($('#bT').value)};
+$('#card').onclick=e=>{const t=e.target.dataset.canje;if(!t)return;S.fide.find(x=>x.tel===t).s=0;save('fide');rFide(t);toast('Regalo canjeado. La tarjeta vuelve a empezar.')};
+
+setupNombre('Estudio Alma');
+setupTabs(id=>({reservar:rReservar,agenda:rAgenda,caja:rCaja,fide:()=>rFide()})[id]());
+</script>
+</body>
+</html>

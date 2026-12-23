@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo turismo: cabañas, reservas con seña y alquiler de equipos</title>
+<meta name="description" content="Beta de app para cabañas, hosterías, excursiones y alquiler de equipos: web en 3 idiomas, reservas con calendario y seña, ocupación y alquiler por día.">
+<!--RUBRO:turismo-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#f2f5f4;--ink:#1d2b27;--soft:#56655f;--line:#cfd8d4;--sign:#5b3a1e;--cream:#fdf6e3;--accent:#1c4e6b;--moss:#5f7d4e;--fc-radius:10px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Overpass',system-ui,sans-serif}
+h1,h2,h3{font-weight:900;line-height:1.05;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.sign{background:var(--sign);color:var(--cream);border-radius:14px;padding:6px;box-shadow:0 6px 0 #3e2712}
+.sign .in{border:3px solid var(--cream);border-radius:10px;padding:18px 18px 14px}
+header.top{padding:18px 16px 6px;max-width:980px;margin:0 auto}
+header.top h1{font-size:clamp(32px,8.5vw,56px);letter-spacing:.01em}
+header.top p{margin:6px 0 0;font-weight:600}
+header.top .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+header.top button{background:none;border:2px solid var(--cream);color:var(--cream);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}
+.post{width:16px;height:22px;background:#3e2712;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:2px solid var(--line)}
+nav .in{display:flex;gap:6px;max-width:980px;margin:0 auto;padding:0 16px;overflow-x:auto}
+nav button{border:0;background:var(--line);border-radius:8px;padding:9px 14px;font-weight:800;white-space:nowrap;color:var(--ink)}
+nav button[aria-current=page]{background:var(--accent);color:#fff}
+section[data-view]{padding:22px 0}
+h2{font-size:36px}
+h3{font-size:22px;margin:22px 0 8px}
+.lead{color:var(--soft);margin:6px 0 16px;max-width:60ch}
+.langs{display:inline-flex;border:2px solid var(--accent);border-radius:8px;overflow:hidden}
+.langs button{border:0;background:#fff;padding:6px 12px;font-weight:800;color:var(--accent)}
+.langs button[aria-pressed=true]{background:var(--accent);color:#fff}
+.cabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
+.cab{background:#fff;border-radius:12px;overflow:hidden;border:2px solid var(--line)}
+.cab .vista{height:130px;position:relative;background:linear-gradient(#bcd3df 0 45%,transparent 45%)}
+.cab .vista svg{position:absolute;inset:0;width:100%;height:100%}
+.cab .tx{padding:12px 14px 16px}
+.cab b{font-size:20px}
+.cab p{margin:4px 0;color:var(--soft)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:800;margin-top:10px}
+.btn.alt{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.btn.sm{padding:5px 12px;margin:0;font-size:14px}
+.btn.wood{background:var(--sign)}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:#fff}
+input:focus,select:focus{border-color:var(--accent)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+.grilla{overflow-x:auto;background:#fff;border-radius:12px;border:2px solid var(--line)}
+.grilla table{border-collapse:collapse;font-size:13px;min-width:720px;width:100%}
+.grilla th,.grilla td{border:1px solid var(--line);padding:0;height:40px;text-align:center}
+.grilla th{background:var(--bg);font-weight:800;padding:4px}
+.grilla th.cn{text-align:left;padding:4px 10px;position:sticky;left:0;background:#fff;z-index:1;min-width:110px}
+.grilla th.we{color:var(--sign)}
+.grilla td button{width:100%;height:100%;border:0;background:none}
+.grilla td button:hover{background:var(--bg)}
+.grilla td.oc{background:var(--accent);color:#fff;font-weight:800}
+.grilla td.oc.pend{background:repeating-linear-gradient(-45deg,var(--accent) 0 6px,#2f6d90 6px 12px)}
+.res{background:#fff;border-radius:12px;border:2px solid var(--line);padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--line)}
+.pill.ok{background:var(--moss);color:#fff}
+.eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.eqi{background:#fff;border-radius:12px;border:2px solid var(--line);padding:14px}
+.eqi .n{font-size:34px;font-weight:900;color:var(--accent);line-height:1}
+.bars{display:grid;gap:10px;max-width:640px}
+.bar{display:grid;grid-template-columns:120px 1fr 48px;gap:10px;align-items:center;font-weight:600}
+.bar .t{height:22px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--moss)}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.kpi div{background:var(--sign);color:var(--cream);border-radius:12px;padding:12px 16px;min-width:150px}
+.kpi b{display:block;font-size:30px;font-weight:900}
+.empty{color:var(--soft)}
+.footbar{--foot-border:2px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="sign"><div class="in">
+    <h1 data-nombre>Cabañas Arroyo Claro</h1>
+    <p>Cabañas, excursiones y alquiler de equipos</p>
+    <div class="meta"><span>A 3 km del centro</span><button type="button" data-renombrar>Cambiar nombre</button></div>
+  </div></div>
+  <div class="post" aria-hidden="true"></div>
+</header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="web">Web para turistas</button><button data-tab="cal">Calendario</button><button data-tab="res">Reservas y señas</button><button data-tab="eq">Alquiler de equipos</button><button data-tab="oc">Ocupación</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="web">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><div><h2 id="wTit"></h2><p class="lead" id="wSub" style="margin-bottom:0"></p></div><div class="langs" role="group" aria-label="Idioma"><button data-l="es">ES</button><button data-l="en">EN</button><button data-l="pt">PT</button></div></div>
+    <div class="cabs" id="cabs"></div>
+  </section>
+  <section data-view="cal">
+    <h2>Calendario de ocupación</h2>
+    <p class="lead">Las próximas dos semanas de un vistazo. Las rayadas todavía no pagaron la seña. Tocá un casillero libre para cargar una reserva.</p>
+    <div class="grilla" id="grilla"></div>
+  </section>
+  <section data-view="res">
+    <h2>Reservas y señas</h2>
+    <p class="lead">La reserva queda firme cuando se cobra la seña del 30 %. Desde acá se le escribe al huésped con un toque.</p>
+    <div id="lres"></div>
+  </section>
+  <section data-view="eq">
+    <h2>Alquiler de equipos por día</h2>
+    <p class="lead">Kayaks, bicis, tablas y equipos de nieve. La app cuenta cuántos quedan y quién tiene que devolver hoy.</p>
+    <div class="eq" id="eqs"></div>
+    <h3>Alquileres activos</h3><div id="alqs"></div>
+  </section>
+  <section data-view="oc">
+    <h2>Ocupación de los próximos 30 días</h2>
+    <p class="lead">Para decidir cuándo lanzar una promo o subir precios.</p>
+    <div class="kpi" id="kpi"></div>
+    <div class="bars" id="bars"></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20turismo%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-turismo';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const CABS=[{id:'c1',n:{es:'Cabaña Coihue',en:'Coihue Cabin',pt:'Cabana Coihue'},cap:2,p:68000,col:'#5f7d4e'},{id:'c2',n:{es:'Cabaña Lenga',en:'Lenga Cabin',pt:'Cabana Lenga'},cap:4,p:92000,col:'#7d5a3c'},{id:'c3',n:{es:'Cabaña Ñire',en:'Ñire Cabin',pt:'Cabana Ñire'},cap:4,p:92000,col:'#3f6b5a'},{id:'c4',n:{es:'Casa del Lago',en:'Lake House',pt:'Casa do Lago'},cap:6,p:135000,col:'#1c4e6b'}];
+const T={es:{t:'Tu lugar en la montaña',s:'Elegí la cabaña, mirá la disponibilidad y reservá con seña.',per:'personas',noche:'por noche',btn:'Ver disponibilidad y reservar',in:'Llegada',out:'Salida',name:'Nombre',tel:'Celular',ok:'Reservar',tot:'Total',sena:'Seña para confirmar (30 %)',busy:'Esas fechas ya están ocupadas en esta cabaña. Probá otras.'},
+ en:{t:'Your place in the mountains',s:'Choose a cabin, check availability and book with a deposit.',per:'guests',noche:'per night',btn:'Check availability and book',in:'Check-in',out:'Check-out',name:'Name',tel:'Phone',ok:'Book now',tot:'Total',sena:'Deposit to confirm (30%)',busy:'Those dates are already taken for this cabin. Try other dates.'},
+ pt:{t:'Seu lugar na montanha',s:'Escolha a cabana, veja a disponibilidade e reserve com sinal.',per:'pessoas',noche:'por noite',btn:'Ver disponibilidade e reservar',in:'Chegada',out:'Saída',name:'Nome',tel:'Celular',ok:'Reservar',tot:'Total',sena:'Sinal para confirmar (30%)',busy:'Essas datas já estão ocupadas nesta cabana. Tente outras.'}};
+const D={
+ res:[{id:'R1',cab:'c2',n:'Familia Gómez',tel:'11 5566 7788',in:hoyISO(-1),out:hoyISO(3),sena:1,origen:'Web'},{id:'R2',cab:'c4',n:'Joana Silva',tel:'55 11 99887766',in:hoyISO(2),out:hoyISO(7),sena:0,origen:'Web en portugués'},{id:'R3',cab:'c1',n:'Tom Baker',tel:'44 7700 900123',in:hoyISO(0),out:hoyISO(2),sena:1,origen:'Web en inglés'},{id:'R4',cab:'c3',n:'Matías R.',tel:'2944 220011',in:hoyISO(6),out:hoyISO(10),sena:1,origen:'Teléfono'}],
+ eq:[{id:'kayak',n:'Kayak doble',tot:4,p:28000},{id:'bici',n:'Bicicleta de montaña',tot:8,p:16000},{id:'sup',n:'Tabla de SUP',tot:3,p:22000},{id:'ski',n:'Equipo de esquí',tot:6,p:31000}],
+ alq:[{id:'A1',eq:'bici',q:2,n:'Tom Baker',hasta:hoyISO(0)},{id:'A2',eq:'kayak',q:1,n:'Familia Gómez',hasta:hoyISO(1)}]
+};
+let S={};['res','eq','alq'].forEach(k=>S[k]=store.get(k,D[k]));
+const save=k=>store.set(k,S[k]);
+const cab=id=>CABS.find(c=>c.id===id);
+const noches=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const ocupada=(c,d)=>S.res.find(r=>r.cab===c&&r.in<=d&&d<r.out);
+const libre=(c,a,b,skip)=>!S.res.some(r=>r.id!==skip&&r.cab===c&&a<r.out&&r.in<b);
+let L=store.get('lang','es');
+
+function paisaje(col,seed){const peaks=[[0,70],[18,38],[34,60],[52,26],[70,55],[86,34],[100,62]].map(([x,y],i)=>[x,y+((seed*7+i*13)%9)]);
+ return `<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><polygon fill="#e9eef0" points="${peaks.map(p=>p.join(',')).join(' ')} 100,60 0,60"/><polygon fill="${col}" points="0,60 0,44 20,36 40,46 60,34 80,44 100,38 100,60"/><rect x="${40+seed*4}" y="40" width="14" height="10" fill="#fdf6e3"/><polygon fill="#5b3a1e" points="${38+seed*4},41 ${47+seed*4},33 ${56+seed*4},41"/></svg>`}
+
+function rWeb(){
+ const t=T[L];$('#wTit').textContent=t.t;$('#wSub').textContent=t.s;document.documentElement.lang=L;
+ $$('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ $('#cabs').innerHTML=CABS.map((c,i)=>`<article class="cab"><div class="vista">${paisaje(c.col,i)}</div><div class="tx"><b>${esc(c.n[L])}</b><p>${c.cap} ${t.per}. ${money(c.p)} ${t.noche}</p><button class="btn" type="button" data-cab="${c.id}">${t.btn}</button></div></article>`).join('');
+}
+$$('.langs button').forEach(b=>b.onclick=()=>{L=b.dataset.l;store.set('lang',L);rWeb()});
+$('#cabs').onclick=e=>{const id=e.target.dataset.cab;if(id)formReserva(id,hoyISO(1),hoyISO(3),true)};
+
+function formReserva(cid,din,dout,publica){const t=publica?T[L]:T.es,c=cab(cid);
+ modal(`<h2 style="font-size:28px">${esc(c.n[publica?L:'es'])}</h2><form id="fr"><div class="row"><div><label for="fi">${t.in}</label><input id="fi" type="date" value="${din}" min="${hoyISO()}" required></div><div><label for="fo">${t.out}</label><input id="fo" type="date" value="${dout}" required></div></div>
+ <div class="row"><div><label for="fn">${t.name}</label><input id="fn" required></div><div><label for="ft">${t.tel}</label><input id="ft" type="tel" required></div></div>
+ <p id="fTot" style="font-weight:800;margin:14px 0 0" aria-live="polite"></p><button class="btn">${t.ok}</button> <button class="btn alt" type="button" data-close>${publica?'×':'Cerrar'}</button></form>`,d=>{
+  const upd=()=>{const n=noches($('#fi',d).value,$('#fo',d).value);if(n<1){$('#fTot',d).textContent='';return}const tot=n*c.p;$('#fTot',d).innerHTML=libre(cid,$('#fi',d).value,$('#fo',d).value)?`${n} × ${money(c.p)}. ${t.tot}: ${money(tot)}<br>${t.sena}: ${money(tot*.3)}`:`<span style="color:#a33">${t.busy}</span>`};
+  upd();d.addEventListener('input',upd);
+  $('#fr',d).onsubmit=ev=>{ev.preventDefault();const a=$('#fi',d).value,b=$('#fo',d).value;if(noches(a,b)<1)return toast('La salida tiene que ser después de la llegada');if(!libre(cid,a,b))return toast(t.busy);
+   S.res.push({id:uid(),cab:cid,n:$('#fn',d).value.trim(),tel:$('#ft',d).value.trim(),in:a,out:b,sena:0,origen:publica?{es:'Web',en:'Web en inglés',pt:'Web en portugués'}[L]:'Cargada a mano'});save('res');closeModal();toast(publica?'Reserva pedida. Queda pendiente hasta cobrar la seña.':'Reserva cargada');rCal()}});
+}
+
+function rCal(){const dias=Array.from({length:14},(_,i)=>hoyISO(i));
+ $('#grilla').innerHTML=`<table><tr><th class="cn">Cabaña</th>${dias.map(d=>{const w=new Date(d+'T12:00').getDay();return `<th class="${w===0||w===6?'we':''}">${diaSemana(d)}<br>${fechaCorta(d)}</th>`}).join('')}</tr>`+CABS.map(c=>`<tr><th class="cn">${esc(c.n.es)}</th>${dias.map(d=>{const r=ocupada(c.id,d);return r?`<td class="oc ${r.sena?'':'pend'}" title="${esc(r.n)}">${r.in===d||d===dias[0]?esc(r.n.split(' ').map(w=>w[0]).join('').slice(0,2)):''}</td>`:`<td><button type="button" data-c="${c.id}" data-d="${d}" aria-label="Reservar ${esc(c.n.es)} el ${fechaCorta(d)}"></button></td>`}).join('')}</tr>`).join('')+'</table>';
+}
+$('#grilla').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;const out=new Date(b.dataset.d+'T12:00');out.setDate(out.getDate()+2);formReserva(b.dataset.c,b.dataset.d,isoLocal(out),false)};
+
+function rRes(){const l=[...S.res].filter(r=>r.out>=hoyISO()).sort((a,b)=>a.in.localeCompare(b.in));
+ $('#lres').innerHTML=l.map(r=>{const c=cab(r.cab),tot=noches(r.in,r.out)*c.p;const en=r.origen.includes('inglés'),pt=r.origen.includes('portugués');
+  const msg=en?`Hi ${r.n}! Your stay at ${c.n.en} from ${fechaCorta(r.in)} to ${fechaCorta(r.out)} is ${r.sena?'confirmed':'pending. Please send the deposit of '+money(tot*.3)}. See you soon!`:pt?`Olá ${r.n}! Sua reserva na ${c.n.pt} de ${fechaCorta(r.in)} a ${fechaCorta(r.out)} está ${r.sena?'confirmada':'pendente. Envie o sinal de '+money(tot*.3)}. Até breve!`:`Hola ${r.n}! Tu reserva en ${c.n.es} del ${fechaCorta(r.in)} al ${fechaCorta(r.out)} está ${r.sena?'confirmada':'pendiente. Para confirmarla, la seña es de '+money(tot*.3)}. Te esperamos!`;
+  return `<div class="res"><div><b>${esc(r.n)}</b> <span class="pill ${r.sena?'ok':''}">${r.sena?'Seña cobrada':'Falta la seña'}</span><br>${esc(c.n.es)}, ${diaSemana(r.in)} ${fechaCorta(r.in)} al ${diaSemana(r.out)} ${fechaCorta(r.out)} (${noches(r.in,r.out)} noches)<br><span style="color:var(--soft)">Total ${money(tot)}. Entró por: ${esc(r.origen)}</span></div><div style="display:flex;gap:6px;align-items:start;flex-wrap:wrap"><a class="btn alt sm" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(msg,r.tel.replace(/\D/g,'').length===10?'549'+r.tel.replace(/\D/g,''):r.tel.replace(/\D/g,''))}">WhatsApp</a>${r.sena?'':`<button class="btn sm" data-sena="${r.id}">Cobrar seña</button>`}<button class="btn alt sm" data-del="${r.id}">Cancelar</button></div></div>`}).join('')||'<p class="empty">No hay reservas próximas.</p>';
+}
+$('#lres').onclick=e=>{const s=e.target.dataset.sena,d=e.target.dataset.del;if(s){S.res.find(r=>r.id===s).sena=1;toast('Seña cobrada. Reserva confirmada.')}if(d&&confirm('¿Cancelar esta reserva?')){S.res=S.res.filter(r=>r.id!==d);toast('Reserva cancelada')}save('res');rRes()};
+
+function rEq(){
+ $('#eqs').innerHTML=S.eq.map(q=>{const usados=S.alq.filter(a=>a.eq===q.id).reduce((s,a)=>s+a.q,0);return `<div class="eqi"><b>${esc(q.n)}</b><div class="n">${q.tot-usados}<span style="font-size:16px;color:var(--soft)"> de ${q.tot} libres</span></div><p style="margin:4px 0">${money(q.p)} por día</p><button class="btn sm" data-alq="${q.id}" ${q.tot-usados<1?'disabled':''}>Alquilar</button></div>`}).join('');
+ $('#alqs').innerHTML=S.alq.map(a=>{const q=S.eq.find(x=>x.id===a.eq);const venc=a.hasta<=hoyISO();return `<div class="res"><div><b>${a.q} × ${esc(q.n)}</b> ${venc?'<span class="pill" style="background:#f0c36d">Devuelve hoy</span>':''}<br>${esc(a.n)}, hasta el ${diaSemana(a.hasta)} ${fechaCorta(a.hasta)}</div><button class="btn alt sm" data-dev="${a.id}">Registrar devolución</button></div>`}).join('')||'<p class="empty">No hay equipos afuera.</p>';
+}
+$('#eqs').onclick=e=>{const id=e.target.dataset.alq;if(!id)return;const q=S.eq.find(x=>x.id===id),libres=q.tot-S.alq.filter(a=>a.eq===id).reduce((s,a)=>s+a.q,0);
+ modal(`<h2 style="font-size:28px">${esc(q.n)}</h2><form id="fa"><div class="row"><div><label for="aq">Cantidad</label><input id="aq" type="number" min="1" max="${libres}" value="1"></div><div><label for="ad">Días</label><input id="ad" type="number" min="1" value="1"></div></div><label for="an">Cliente</label><input id="an" required><p id="aTot" style="font-weight:800"></p><button class="btn">Confirmar alquiler</button> <button class="btn alt" type="button" data-close>Cerrar</button></form>`,d=>{
+  const up=()=>$('#aTot',d).textContent='Total '+money(q.p*(+$('#aq',d).value||0)*(+$('#ad',d).value||0));up();d.oninput=up;
+  $('#fa',d).onsubmit=ev=>{ev.preventDefault();const n=+$('#aq',d).value;if(n>libres)return toast(`Quedan ${libres} disponibles`);S.alq.push({id:uid(),eq:id,q:n,n:$('#an',d).value.trim(),hasta:hoyISO(+$('#ad',d).value-1)});save('alq');closeModal();rEq();toast('Alquiler registrado')}})};
+$('#alqs').onclick=e=>{const id=e.target.dataset.dev;if(!id)return;S.alq=S.alq.filter(a=>a.id!==id);save('alq');rEq();toast('Devolución registrada')};
+
+function rOc(){const dias=Array.from({length:30},(_,i)=>hoyISO(i));let tot=0,ing=0;
+ const per=CABS.map(c=>{const n=dias.filter(d=>ocupada(c.id,d)).length;tot+=n;ing+=n*c.p;return [c,n]});
+ const pct=Math.round(tot/(30*CABS.length)*100);
+ $('#kpi').innerHTML=`<div>Ocupación general<b>${pct} %</b></div><div>Noches vendidas<b>${tot}</b></div><div>Ingreso previsto<b>${money(ing)}</b></div>`;
+ $('#bars').innerHTML=per.map(([c,n])=>`<div class="bar"><span>${esc(c.n.es)}</span><span class="t"><i style="width:${n/30*100}%"></i></span><span>${Math.round(n/30*100)} %</span></div>`).join('');
+}
+
+setupNombre('Cabañas Arroyo Claro');
+setupTabs(id=>({web:rWeb,cal:rCal,res:rRes,eq:rEq,oc:rOc})[id]());
+</script>
+</body>
+</html>

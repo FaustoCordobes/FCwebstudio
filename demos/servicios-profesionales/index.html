@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo estudios contables y jurídicos: turnos, portal de documentos y vencimientos</title>
+<meta name="description" content="Beta de app para contadores y abogados: turnos, portal para que el cliente suba y baje documentos, vencimientos con aviso y cartera de clientes con honorarios.">
+<!--RUBRO:servicios profesionales-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#fc-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:99;transition:transform .25s;max-width:90vw}
+#fc-toast.on{transform:translate(-50%,0)}
+#fc-modal{border:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+#fc-modal::backdrop{background:rgba(0,0,0,.55)}
+.fc-modal-in{padding:22px;max-height:86vh;overflow:auto}
+.fc-foot{margin-top:48px;padding:28px 20px 40px;border-top:var(--foot-border,2px solid var(--ink));font-size:14px;line-height:1.5}
+.fc-foot-in{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.fc-foot .fc-owner{font-weight:700;font-size:16px;margin:0}
+.fc-foot p{margin:0}
+.fc-foot a{color:inherit}
+.fc-foot .fc-wa{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:#1f8f4e;color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:var(--fc-radius,4px)}
+.fc-foot .fc-wa svg{width:20px;height:20px}
+.fc-foot #fc-reset{background:none;border:0;padding:0;text-decoration:underline}
+.fc-foot .fc-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+
+:root{--bg:#f4f7f1;--ink:#1f2a1f;--soft:#596657;--line:#c9d6c3;--rule:#9fb898;--accent:#2f5a3a;--red:#b3261e;--paper:#fff;--fc-radius:2px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'Public Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif;font-weight:700;line-height:1.15;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header.top{max-width:980px;margin:0 auto;padding:32px 18px 18px;display:grid;gap:4px}
+header.top h1{font-size:clamp(30px,7.5vw,50px);font-weight:400}
+header.top p{margin:0;color:var(--soft)}
+header.top button{justify-self:start;margin-top:6px;background:none;border:0;padding:0;text-decoration:underline;color:var(--soft);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-top:3px double var(--ink);border-bottom:1px solid var(--ink)}
+nav .in{max-width:980px;margin:0 auto;display:flex;overflow-x:auto;padding:0 10px}
+nav button{background:none;border:0;padding:12px 12px;font-weight:500;white-space:nowrap;color:var(--soft)}
+nav button[aria-current=page]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+section[data-view]{padding:26px 0}
+h2{font-size:32px;font-weight:400}
+h3{font-size:20px;margin:22px 0 8px}
+.lead{color:var(--soft);margin:6px 0 18px;max-width:60ch}
+.libro{background:var(--paper);border:1px solid var(--line);background-image:linear-gradient(90deg,transparent 52px,#e7b8b5 52px,#e7b8b5 53px,transparent 53px)}
+.libro table{width:100%;border-collapse:collapse}
+.libro td,.libro th{padding:10px 10px;border-bottom:1px solid #dfe8da;text-align:left;vertical-align:top}
+.libro th{font-size:13px;color:var(--soft);font-weight:500;border-bottom:2px solid var(--rule)}
+.libro td:first-child,.libro th:first-child{width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.rojo{color:var(--red);font-weight:700}
+.vact{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+.libro{overflow-x:auto}
+.tachado{text-decoration:line-through;color:var(--soft)}
+.btn{background:var(--accent);color:#fff;border:0;padding:10px 16px;font-weight:700;margin-top:12px;border-radius:2px}
+.btn.alt{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{padding:4px 10px;margin:0;font-size:14px}
+label{display:block;font-weight:500;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);background:var(--paper);border-radius:2px}
+input:focus,select:focus{border-color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.dia{background:var(--paper);border:1px solid var(--line);padding:10px}
+.dia b{font-family:'Libre Caslon Text',serif}
+.dia button{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);padding:6px;text-align:left;font-size:14px}
+.dia button.oc{background:var(--ink);color:#fff;border-color:var(--ink)}
+.carpetas{display:flex;gap:2px;overflow-x:auto}
+.carpetas button{border:1px solid var(--line);border-bottom:0;background:#e4ebe0;padding:8px 14px;border-radius:6px 6px 0 0;white-space:nowrap}
+.carpetas button[aria-pressed=true]{background:var(--paper);font-weight:700}
+.carpeta{background:var(--paper);border:1px solid var(--line);padding:16px}
+.doc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e4ebe0}
+.doc .ic{width:32px;height:40px;flex:none;border:1.5px solid var(--ink);position:relative;font-size:9px;font-weight:700;display:grid;place-items:end center;padding-bottom:3px;background:linear-gradient(225deg,var(--bg) 9px,transparent 9px)}
+.drop{border:2px dashed var(--rule);padding:18px;text-align:center;margin-top:14px;color:var(--soft)}
+.drop.on{border-color:var(--accent);background:var(--bg)}
+.drop label{display:inline-block;margin:6px 0 0;color:var(--accent);text-decoration:underline;cursor:pointer;font-weight:700}
+.empty{color:var(--soft)}
+.footbar{--foot-border:3px double var(--ink)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 data-nombre>Estudio Lagos y Asociados</h1>
+  <p>Contabilidad, impuestos y asesoramiento legal</p>
+  <button type="button" data-renombrar>Cambiar nombre</button>
+</header>
+<nav aria-label="Secciones"><div class="in">
+  <button data-tab="venc">Vencimientos</button><button data-tab="portal">Portal de documentos</button><button data-tab="turnos">Turnos</button><button data-tab="clientes">Clientes</button>
+</div></nav>
+<main class="wrap">
+  <section data-view="venc">
+    <h2>Vencimientos de los próximos 30 días</h2>
+    <p class="lead">Impuestos, presentaciones y audiencias de todos los clientes en un solo libro. Lo que vence en 3 días o menos va en rojo, y al cliente se le avisa por WhatsApp.</p>
+    <div class="libro"><table id="tVenc"></table></div>
+    <form id="fVenc" class="row" style="align-items:end;margin-top:10px"><div><label for="vC">Cliente</label><select id="vC"></select></div><div><label for="vQ">Obligación</label><input id="vQ" required placeholder="Ej: Presentación IVA"></div><div><label for="vF">Vence</label><input id="vF" type="date" required></div><div><button class="btn" style="width:100%">Agregar</button></div></form>
+  </section>
+  <section data-view="portal">
+    <h2>Portal de documentos</h2>
+    <p class="lead">Cada cliente tiene su carpeta. Sube sus comprobantes desde el celular y baja lo que el estudio le prepara, sin mails ni pendrives.</p>
+    <label for="pC">Ver la carpeta de</label><select id="pC" style="max-width:320px"></select>
+    <div class="carpetas" id="carps" style="margin-top:14px" role="group" aria-label="Carpetas"></div>
+    <div class="carpeta" id="carp"></div>
+  </section>
+  <section data-view="turnos">
+    <h2>Turnos</h2>
+    <p class="lead">El cliente elige un horario libre de la semana. Puede ser en el estudio o por videollamada.</p>
+    <div class="slots" id="slots"></div>
+  </section>
+  <section data-view="clientes">
+    <h2>Cartera de clientes</h2>
+    <p class="lead">Honorarios del mes y quién está al día.</p>
+    <div class="libro"><table id="tCli"></table></div>
+  </section>
+</main>
+<div class="footbar"><footer class="fc-foot">
+  <div class="fc-foot-in">
+    <p class="fc-owner">Propiedad de Cordobes Fausto</p>
+    <p>Versión beta para mostrar cómo funciona. Lo que cargues queda guardado solo en este dispositivo. <button type="button" id="fc-reset">Volver a los datos de ejemplo</button></p>
+    <a class="fc-wa" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20demo%20para%20servicios%20profesionales%20y%20quiero%20una%20app%20para%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Quiero esta app para mi negocio</a>
+    <div class="fc-links"><a href="../">Ver las demos de otros rubros</a><a href="https://f-cwebstudio.vercel.app/" target="_blank" rel="noopener">F-C Web Studio</a></div>
+  </div>
+</footer>
+</div>
+<script>
+const APP='fc-estudio';
+/* Núcleo común de las betas — F-C Web Studio */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(APP + ':' + k); return v ? JSON.parse(v) : structuredClone(d); } catch (e) { return structuredClone(d); } },
+  set(k, v) { try { localStorage.setItem(APP + ':' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const uid = () => Math.random().toString(36).slice(2, 7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+const hoyISO = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return isoLocal(t); };
+const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d}/${+m}`; };
+const diaSemana = iso => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00').getDay()];
+const hora = (t = Date.now()) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const waLink = (text, num = '') => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+function toast(msg) {
+  let t = $('#fc-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'fc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function modal(html, onReady) {
+  $('#fc-modal')?.remove();
+  const d = document.createElement('dialog'); d.id = 'fc-modal'; document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.innerHTML = `<div class="fc-modal-in">${html}</div>`;
+  d.showModal(); onReady && onReady(d);
+  return d;
+}
+const closeModal = () => $('#fc-modal')?.close();
+
+/* Pestañas: botones [data-tab] y secciones [data-view] */
+function setupTabs(onChange) {
+  const go = id => {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'));
+    const act = $(`[data-tab="${id}"]`), bar = act?.parentElement;
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== id);
+    store.set('_tab', id); onChange && onChange(id);
+    window.scrollTo({ top: Math.min(window.scrollY, $('nav')?.offsetTop || 0) });
+  };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  const first = store.get('_tab', null);
+  go($(`[data-tab="${first}"]`) ? first : $$('[data-tab]')[0].dataset.tab);
+  return go;
+}
+
+/* Nombre del negocio editable para mostrarle la demo a un cliente */
+function setupNombre(def) {
+  const apply = () => $$('[data-nombre]').forEach(e => e.textContent = store.get('nombre', def));
+  apply();
+  $$('[data-renombrar]').forEach(b => b.addEventListener('click', () => {
+    const n = prompt('Nombre del negocio para esta demo:', store.get('nombre', def));
+    if (n && n.trim()) { store.set('nombre', n.trim()); apply(); toast('Nombre actualizado'); }
+  }));
+}
+
+/* QR ilustrativo (no escaneable) para las demos */
+function qrSVG(seed = 'x', size = 120) {
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cell = size / n; let r = '';
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) % 100;
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > n - 8 ? x - (n - 7) : x, fy = y > n - 8 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rnd() < 47;
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell + .3}" height="${cell + .3}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Código QR de ejemplo"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'fc-reset' && confirm('¿Borrar los datos cargados y volver a los de ejemplo?')) {
+    Object.keys(localStorage).filter(k => k.startsWith(APP + ':')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+});
+
+const D={
+ cli:[{id:'c1',n:'Ferretería El Tornillo SRL',cuit:'30-71234567-8',tipo:'Responsable inscripto',tel:'2944 530101',hon:120000,pago:1},{id:'c2',n:'Natalia Prieto',cuit:'27-30111222-4',tipo:'Monotributo cat. D',tel:'2944 530202',hon:38000,pago:0},{id:'c3',n:'Cabañas Las Lengas',cuit:'30-70999888-1',tipo:'Responsable inscripto',tel:'2944 530303',hon:95000,pago:1},{id:'c4',n:'Ramiro Ojeda',cuit:'20-28777666-3',tipo:'Sucesión (expediente 4521/2026)',tel:'2944 530404',hon:60000,pago:0}],
+ venc:[{id:'v1',c:'c2',q:'Pago monotributo',f:hoyISO(2),ok:0},{id:'v2',c:'c1',q:'Declaración jurada de IVA',f:hoyISO(5),ok:0},{id:'v3',c:'c3',q:'Ingresos brutos (convenio multilateral)',f:hoyISO(1),ok:0},{id:'v4',c:'c4',q:'Audiencia en juzgado civil',f:hoyISO(9),ok:0},{id:'v5',c:'c1',q:'Formulario 931 (cargas sociales)',f:hoyISO(12),ok:0},{id:'v6',c:'c3',q:'Ganancias, anticipo',f:hoyISO(-1),ok:1}],
+ docs:{c1:{sube:[{n:'Facturas de compra noviembre.pdf',f:hoyISO(-3),kb:820}],baja:[{n:'DDJJ IVA octubre presentada.pdf',f:hoyISO(-20),kb:140}]},c2:{sube:[],baja:[{n:'Constancia de monotributo.pdf',f:hoyISO(-40),kb:95}]},c3:{sube:[{n:'Resumen bancario.pdf',f:hoyISO(-1),kb:450}],baja:[]},c4:{sube:[{n:'Partida de defunción.jpg',f:hoyISO(-10),kb:1300}],baja:[{n:'Escrito de inicio.pdf',f:hoyISO(-8),kb:210}]}},
+ turnos:[{f:hoyISO(1),h:'10:00',c:'c2',m:'Recategorización'},{f:hoyISO(2),h:'16:00',c:'c4',m:'Avance de la sucesión'}]
+};
+let S={};['cli','venc','docs','turnos'].forEach(k=>S[k]=store.get(k,D[k]));
+const save=k=>store.set(k,S[k]);
+const cli=id=>S.cli.find(c=>c.id===id);
+const dias=f=>Math.round((new Date(f+'T12:00')-new Date(hoyISO()+'T12:00'))/864e5);
+const selOpts=v=>S.cli.map(c=>`<option value="${c.id}" ${c.id===v?'selected':''}>${esc(c.n)}</option>`).join('');
+
+function rVenc(){const l=[...S.venc].filter(v=>dias(v.f)>=-3&&dias(v.f)<=30).sort((a,b)=>a.ok-b.ok||a.f.localeCompare(b.f));
+ $('#tVenc').innerHTML=`<tr><th>Día</th><th>Obligación y cliente</th></tr>`+l.map(v=>{const d=dias(v.f),c=cli(v.c),urg=!v.ok&&d<=3;return `<tr><td class="${urg?'rojo':''}">${fechaCorta(v.f)}</td><td><div class="${v.ok?'tachado':''}"><b>${esc(v.q)}</b><br>${esc(c.n)}</div><div class="vact"><span class="${urg?'rojo':''}">${v.ok?'Cumplido':d<0?'Vencido':d===0?'Vence hoy':d===1?'Falta 1 día':'Faltan '+d+' días'}</span>${v.ok?'':`<span style="display:flex;gap:6px"><a class="btn alt sm" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Hola! Te recordamos que el ${diaSemana(v.f)} ${fechaCorta(v.f)} vence: ${v.q}. Si todavía no nos mandaste la documentación, subila al portal. Saludos, ${store.get('nombre','Estudio Lagos y Asociados')}.`,'549'+c.tel.replace(/\D/g,''))}">Avisar</a><button class="btn sm" data-ok="${v.id}">Cumplido</button></span>`}</div></td></tr>`}).join('');
+ $('#vC').innerHTML=selOpts();}
+$('#tVenc').onclick=e=>{const id=e.target.dataset.ok;if(!id)return;S.venc.find(v=>v.id===id).ok=1;save('venc');rVenc();toast('Marcado como cumplido')};
+$('#fVenc').onsubmit=e=>{e.preventDefault();S.venc.push({id:uid(),c:$('#vC').value,q:$('#vQ').value.trim(),f:$('#vF').value,ok:0});save('venc');e.target.reset();rVenc();toast('Vencimiento agendado')};
+
+let pc='c1',carp='sube';const blobs={};
+function rPortal(){$('#pC').innerHTML=selOpts(pc);
+ $('#carps').innerHTML=[['sube','Lo que mandó el cliente'],['baja','Lo que preparó el estudio']].map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${carp===k}">${t} (${S.docs[pc][k].length})</button>`).join('');
+ const l=S.docs[pc][carp];
+ $('#carp').innerHTML=(l.map((d,i)=>`<div class="doc"><span style="display:flex;gap:10px;align-items:center"><span class="ic" aria-hidden="true">${esc(d.n.split('.').pop().toUpperCase())}</span><span>${esc(d.n)}<br><span style="color:var(--soft);font-size:13px">${fechaCorta(d.f)}, ${d.kb>1000?(d.kb/1000).toFixed(1).replace('.',',')+' MB':d.kb+' KB'}</span></span></span><button class="btn alt sm" data-dl="${i}">Descargar</button></div>`).join('')||'<p class="empty">Carpeta vacía.</p>')+
+ `<div class="drop" id="drop">Arrastrá archivos acá<br><label for="up">o elegilos desde tu ${matchMedia('(pointer:coarse)').matches?'celular':'computadora'}</label><input id="up" type="file" multiple class="sr"></div>`;
+ const dr=$('#drop');['dragenter','dragover'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add('on')}));['dragleave','drop'].forEach(t=>dr.addEventListener(t,()=>dr.classList.remove('on')));
+ dr.addEventListener('drop',e=>{e.preventDefault();subir(e.dataTransfer.files)});$('#up').onchange=e=>subir(e.target.files);
+}
+function subir(files){[...files].forEach(f=>{const d={n:f.name,f:hoyISO(),kb:Math.max(1,Math.round(f.size/1000))};blobs[pc+carp+f.name]=URL.createObjectURL(f);S.docs[pc][carp].unshift(d)});save('docs');rPortal();toast(files.length===1?'Archivo subido':`${files.length} archivos subidos`)}
+$('#pC').onchange=e=>{pc=e.target.value;rPortal()};
+$('#carps').onclick=e=>{const b=e.target.closest('[data-k]');if(b){carp=b.dataset.k;rPortal()}};
+$('#carp').addEventListener('click',e=>{const i=e.target.dataset.dl;if(i==null)return;const d=S.docs[pc][carp][+i];const url=blobs[pc+carp+d.n]||URL.createObjectURL(new Blob([`Documento de ejemplo: ${d.n}\nCliente: ${cli(pc).n}\nEsta es una demo de F-C Web Studio.`],{type:'text/plain'}));
+ const a=document.createElement('a');a.href=url;a.download=blobs[pc+carp+d.n]?d.n:d.n.replace(/\.\w+$/,'')+' (ejemplo).txt';a.click()});
+
+function rTurnos(){const ds=Array.from({length:8},(_,i)=>hoyISO(i+1)).filter(d=>new Date(d+'T12:00').getDay()%6).slice(0,5),hs=['09:00','10:00','11:00','16:00','17:00'];
+ $('#slots').innerHTML=ds.map(d=>`<div class="dia"><b>${diaSemana(d)} ${fechaCorta(d)}</b>${hs.map(h=>{const t=S.turnos.find(x=>x.f===d&&x.h===h);return t?`<button type="button" class="oc" data-ver="${d}|${h}">${h} ${esc(cli(t.c)?.n.split(' ')[0]||'')}</button>`:`<button type="button" data-t="${d}|${h}">${h} libre</button>`}).join('')}</div>`).join('')}
+$('#slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ver){const[f,h]=b.dataset.ver.split('|'),t=S.turnos.find(x=>x.f===f&&x.h===h);modal(`<h2>${diaSemana(f)} ${fechaCorta(f)}, ${h}</h2><p><b>${esc(cli(t.c).n)}</b><br>${esc(t.m)}${t.mod?'. '+esc(t.mod):''}</p><button class="btn alt" data-close>Cerrar</button>`);return}
+ const[f,h]=b.dataset.t.split('|');modal(`<h2>Pedir turno</h2><p>${diaSemana(f)} ${fechaCorta(f)} a las ${h}</p><form id="ft"><label for="tC">Cliente</label><select id="tC">${selOpts()}</select><label for="tM">Motivo</label><input id="tM" required placeholder="Ej: Consulta por recategorización"><label for="tMod">Modalidad</label><select id="tMod"><option>En el estudio</option><option>Videollamada</option></select><button class="btn">Confirmar turno</button></form>`,d=>{
+  $('#ft',d).onsubmit=ev=>{ev.preventDefault();S.turnos.push({f,h,c:$('#tC',d).value,m:$('#tM',d).value.trim(),mod:$('#tMod',d).value});save('turnos');closeModal();rTurnos();toast('Turno confirmado')}})};
+
+function rCli(){const tot=S.cli.reduce((a,c)=>a+c.hon,0),deb=S.cli.filter(c=>!c.pago).reduce((a,c)=>a+c.hon,0);
+ $('#tCli').innerHTML=`<tr><th></th><th>Cliente</th><th>Honorarios</th><th></th></tr>`+S.cli.map((c,i)=>`<tr><td>${i+1}</td><td><b>${esc(c.n)}</b><br><span style="font-size:14px;color:var(--soft)">${esc(c.cuit)}. ${esc(c.tipo)}</span></td><td class="${c.pago?'':'rojo'}">${money(c.hon)}<br><span style="font-size:13px">${c.pago?'Pagado':'Pendiente'}</span></td><td>${c.pago?'':`<button class="btn sm" data-pag="${c.id}">Cobrado</button>`}</td></tr>`).join('')+`<tr><td></td><td><b>Total del mes</b></td><td colspan="2"><b>${money(tot)}</b><br><span class="rojo" style="font-size:14px">${deb?'Falta cobrar '+money(deb):''}</span></td></tr>`}
+$('#tCli').onclick=e=>{const id=e.target.dataset.pag;if(!id)return;cli(id).pago=1;save('cli');rCli();toast('Honorarios cobrados')};
+
+setupNombre('Estudio Lagos y Asociados');
+setupTabs(id=>({venc:rVenc,portal:rPortal,turnos:rTurnos,clientes:rCli})[id]());
+</script>
+</body>
+</html>
