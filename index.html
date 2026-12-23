@@ -502,6 +502,28 @@
 .maqueta .mq-txt p{color:var(--ink-dim);margin:0 0 12px}
 @media (max-width:860px){.maqueta{grid-template-columns:1fr}}
 </style>
+
+<style>
+/* ===== Cifras y sistema de gestión ===== */
+.cifras{padding:72px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.cifras-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+.cifra b{display:block;font-family:'Fraunces',serif;font-weight:400;font-size:clamp(52px,7vw,88px);line-height:1;color:var(--accent);letter-spacing:-1px}
+.cifra span{display:block;margin-top:14px;font-size:12.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-dim)}
+@media (max-width:760px){.cifras-grid{grid-template-columns:1fr 1fr;row-gap:44px}.cifra span{letter-spacing:.14em;font-size:12px}}
+.gestion{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start;margin-top:8px}
+.gestion-feats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gfeat{background:var(--bg-card);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px}
+.gfeat b{display:block;font-family:'Fraunces',serif;font-weight:500;font-size:19px;margin-bottom:4px}
+.gfeat small{color:var(--ink-dim);font-size:14px;line-height:1.45}
+.gestion-rubros{background:var(--bg-card);border:1px solid var(--line-strong);border-radius:12px;padding:24px}
+.gestion-rubros h3{margin:0 0 14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.gestion-rubros ul{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+.gestion-rubros li{position:relative;padding-left:16px;font-size:15px}
+.gestion-rubros li::before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;background:var(--accent);border-radius:1px}
+.gestion-rubros .btns{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:900px){.gestion{grid-template-columns:1fr}}
+@media (max-width:520px){.gestion-feats,.gestion-rubros ul{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -517,6 +539,7 @@
       <a href="#trabajos">Trabajos</a>
       <a href="#servicios">Servicios</a>
       <a href="#chatbot">Chatbot</a>
+      <a href="#gestion">Gestión</a>
       <a href="#planes">Planes</a>
       <a href="#preguntas">Preguntas</a>
       <a href="catalogo/" class="nav-catalogo">Catálogo</a>
@@ -570,6 +593,19 @@
       </div>
     </div>
   </section>
+
+  <!-- CIFRAS -->
+  <section class="cifras" aria-label="F-C Web Studio en números">
+    <div class="wrap">
+      <div class="cifras-grid">
+        <div class="cifra"><b>9+</b><span>Clientes reales</span></div>
+        <div class="cifra"><b>30+</b><span>Proyectos y demos</span></div>
+        <div class="cifra"><b>11</b><span>Rubros con demo</span></div>
+        <div class="cifra"><b>100%</b><span>A medida</span></div>
+      </div>
+    </div>
+  </section>
+
 
   <!-- PROCESO (con camino animado) — reemplaza la sección PROCESO anterior completa -->
   <section id="proceso">
@@ -1218,6 +1254,40 @@
       </div>
     </div>
   </section>
+
+  <!-- SISTEMA DE GESTIÓN -->
+  <section id="gestion">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow-label">Sistema de gestión</span>
+        <h2>El sistema que tu negocio o empresa necesita.</h2>
+        <p>100% online, desde la compu o el celular. Ventas, stock, caja y facturación en un solo lugar, armado a la medida de cómo trabajás.</p>
+      </div>
+      <div class="gestion">
+        <div class="gestion-feats">
+          <div class="gfeat"><b>Facturación ARCA</b><small>Facturas electrónicas A, B y C desde el mismo sistema.</small></div>
+          <div class="gfeat"><b>Mercado Libre y Tienda Nube</b><small>Integrado a tus ventas online, con el stock en un solo lugar.</small></div>
+          <div class="gfeat"><b>Multimoneda</b><small>Precios y cobros en pesos y en dólares.</small></div>
+          <div class="gfeat"><b>Stock e inventario</b><small>Alertas de stock bajo, proveedores y compras.</small></div>
+          <div class="gfeat"><b>Caja y cuentas corrientes</b><small>Cierres de caja, fiados y lo que te deben.</small></div>
+          <div class="gfeat"><b>Múltiples sucursales</b><small>Cada local con su stock y su caja, y vos ves todo junto.</small></div>
+        </div>
+        <div class="gestion-rubros">
+          <h3>Para</h3>
+          <ul>
+            <li>Distribuidoras</li><li>Pymes</li><li>Comercios</li><li>Ferreterías</li>
+            <li>Casas de repuestos</li><li>Tiendas de indumentaria</li><li>Kioscos y drugstores</li><li>Supermercados y autoservicios</li>
+            <li>Mayoristas</li><li>Venta de servicios</li>
+          </ul>
+          <div class="btns">
+            <a class="btn btn-primary" href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20quiero%20consultar%20por%20el%20sistema%20de%20gesti%C3%B3n%20para%20mi%20negocio." target="_blank" rel="noopener">Consultá por tu negocio</a>
+            <a class="btn btn-ghost" href="https://faustocordobes.github.io/demos-por-rubro/comercios/" target="_blank" rel="noopener">Probar la demo ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 
   <!-- CHATBOT DE WHATSAPP (NEXO) -->
   <section id="chatbot">
